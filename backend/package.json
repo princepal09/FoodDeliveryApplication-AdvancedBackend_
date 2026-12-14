@@ -5,10 +5,20 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    
     "dev": "tsx watch src/main.ts",
     "build": "tsc",
     "start": "node dist/src/main.js",
+
+    "test": "vitest run",
+    "test:watch": "vitest",
+
+    
+    "test:integration": "vitest run tests/integration",
+    "test:integration:watch": "vitest tests/integration",
+    
+
+    
     "format": "prettier --write \"src/**/*.ts\" \"prisma/**/*.prisma\" \"*.{json,md}\"",
     "format:check": "prettier --check \"src/**/*.ts\" \"prisma/**/*.prisma\" \"*.{json,md}\"",
     "db:generate": "npx prisma@7 generate",
@@ -55,6 +65,7 @@
     "prettier-plugin-prisma": "^5.0.0",
     "prisma": "^7.10.1",
     "tsx": "^4.23.15",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   }
 }
