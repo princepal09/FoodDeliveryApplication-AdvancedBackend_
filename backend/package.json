@@ -5,19 +5,16 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
-    
     "dev": "tsx watch src/main.ts",
     "build": "tsc",
     "start": "node dist/src/main.js",
-
     "test": "vitest run",
     "test:watch": "vitest",
-
-    
     "test:integration": "vitest run tests/integration",
     "test:integration:watch": "vitest tests/integration",
-    
-
+    "test:db:migrate": "dotenv -e .env.test -- prisma migrate deploy",
+    "test:db:reset": "dotenv -e .env.test -- prisma migrate reset --force",
+  
     
     "format": "prettier --write \"src/**/*.ts\" \"prisma/**/*.prisma\" \"*.{json,md}\"",
     "format:check": "prettier --check \"src/**/*.ts\" \"prisma/**/*.prisma\" \"*.{json,md}\"",
@@ -61,6 +58,7 @@
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",
+    "dotenv-cli": "^11.1.0",
     "prettier": "^3.10.2",
     "prettier-plugin-prisma": "^5.0.0",
     "prisma": "^7.10.1",

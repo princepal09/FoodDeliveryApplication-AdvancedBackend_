@@ -7,7 +7,7 @@ node_modules/
 dist/
 build/
 *.tsbuildinfo
-
+.env.test
 # Environment Variables (Secrets, API Keys, DB URLs)
 .env
 .env.local

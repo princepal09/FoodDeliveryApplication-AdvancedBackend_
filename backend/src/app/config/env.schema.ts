@@ -5,6 +5,7 @@ export const envSchema = z.object({
   PORT: z.coerce.number(),
   FRONTEND_URL: z.string(),
   DATABASE_URL: z.string(),
+  TEST_DATABASE_URL: z.string(),
   REDIS_PORT: z.coerce.number(),
   REDIS_HOST: z.string(),
   CACHE_PREFIX: z.string(),
@@ -26,6 +27,7 @@ export const envSchema = z.object({
   REFRESH_TOKEN_RATE_LIMIT_MAX: z.coerce.number(),
   VERIFY_EMAIL_RATE_LIMIT_WINDOW: z.coerce.number(),
   VERIFY_EMAIL_RATE_LIMIT_MAX: z.coerce.number(),
+  
 });
 
 export type Env = z.infer<typeof envSchema>;
