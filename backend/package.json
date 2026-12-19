@@ -10,7 +10,7 @@
     "start": "node dist/src/main.js",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:integration": "vitest run tests/integration",
+    "test:integration": "dotenv -e .env.test -- vitest run tests/integration --no-file-parellelism",
     "test:integration:watch": "vitest tests/integration",
     "test:db:migrate": "dotenv -e .env.test -- prisma migrate deploy",
     "test:db:reset": "dotenv -e .env.test -- prisma migrate reset --force",
