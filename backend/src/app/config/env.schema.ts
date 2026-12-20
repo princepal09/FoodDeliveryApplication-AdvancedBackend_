@@ -27,6 +27,7 @@ export const envSchema = z.object({
   REFRESH_TOKEN_RATE_LIMIT_MAX: z.coerce.number(),
   VERIFY_EMAIL_RATE_LIMIT_WINDOW: z.coerce.number(),
   VERIFY_EMAIL_RATE_LIMIT_MAX: z.coerce.number(),
+  SALT_ROUNDS: z.coerce.number()
   
 });
 
