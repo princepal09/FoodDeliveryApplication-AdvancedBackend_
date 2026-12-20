@@ -1,43 +1,67 @@
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from '../../../generated/prisma/client.ts';
-import { User } from '../../../src/modules/identity/domain/entities/user.entity.ts';
-import { Email } from '../../../src/modules/identity/domain/value-objects/email.vo.ts';
-import { PasswordHash } from '../../../src/modules/identity/domain/value-objects/password-hash.vo.ts';
-import { Role, USER_STATUS } from '../../../src/modules/identity/domain/enums/index.ts';
+import { PrismaClient } from '../../../generated/prisma/client.js';
+import { User } from '../../../src/modules/identity/domain/entities/user.entity.js';
+import { Email } from '../../../src/modules/identity/domain/value-objects/email.vo.js';
+import { PasswordHash } from '../../../src/modules/identity/domain/value-objects/password-hash.vo.js';
+import {
+  Role,
+  USER_STATUS,
+} from '../../../src/modules/identity/domain/enums/index.js';
+import {
+  buildTestUser,
+  createTestUser,
+  TEST_PASSWORD_HASH,
+  type CreateTestUserOptions,
+} from '../../factories/user.factory.js';
 
-// Avoid registering the application's dependencies when importing the repository.
 vi.mock(
   '../../../src/infrastructure/container/index.js',
-  async () => import('../../../src/infrastructure/container/tokens/index.ts'),
+  async () =>
+    import('../../../src/infrastructure/container/tokens/index.js'),
 );
 
-import { UserRepository } from '../../../src/modules/identity/infrastructure/persistence/prisma/user.respository.ts';
+import { UserRepository } from '../../../src/modules/identity/infrastructure/persistence/prisma/user.respository.js';
 
 describe('UserRepository integration', () => {
   let prisma: PrismaClient | undefined;
   let repository: UserRepository;
 
-  const createdIds: string[] = [];
-
-  // Valid bcrypt-format fixtures; these tests do not verify passwords.
-  const originalHash = `$2b$10$${'a'.repeat(53)}`;
+  const userIds: string[] = [];
   const changedHash = `$2b$10$${'b'.repeat(53)}`;
 
-  function makeUser(overrides: Partial<ConstructorParameters<typeof User>[0]> = {}): User {
-    const id = overrides.id ?? randomUUID();
-    createdIds.push(id);
+  // Build an unsaved user and track its ID for cleanup.
+  function makeUser(
+    overrides: CreateTestUserOptions = {},
+  ): User {
+    const user = buildTestUser(overrides);
 
-    return new User({
-      id,
-      email: Email.create(`repository-${id}@example.com`),
-      passwordHash: PasswordHash.create(originalHash),
-      roles: [Role.CUSTOMER],
-      status: USER_STATUS.ACTIVE,
-      emailVerified: false,
+    userIds.push(user.getId());
+
+    return user;
+  }
+
+  // Insert setup data directly, without using the repository under test.
+  async function seedUser(
+    overrides: CreateTestUserOptions = {},
+  ): Promise<User> {
+    const id = overrides.id ?? randomUUID();
+
+    userIds.push(id);
+
+    return createTestUser(prisma!, {
       ...overrides,
+      id,
     });
   }
 
@@ -52,10 +76,14 @@ describe('UserRepository integration', () => {
       throw new Error('TEST_DATABASE_URL is missing');
     }
 
-    const databaseName = decodeURIComponent(new URL(connectionString).pathname.slice(1));
+    const databaseName = decodeURIComponent(
+      new URL(connectionString).pathname.slice(1),
+    );
 
     if (databaseName !== 'food_deliverytestdb') {
-      throw new Error(`Expected food_deliverytestdb, received ${databaseName}`);
+      throw new Error(
+        `Expected food_deliverytestdb, received ${databaseName}`,
+      );
     }
 
     prisma = new PrismaClient({
@@ -68,15 +96,15 @@ describe('UserRepository integration', () => {
   });
 
   afterEach(async () => {
-    if (!prisma || createdIds.length === 0) return;
+    if (!prisma || userIds.length === 0) return;
 
     await prisma.user.deleteMany({
       where: {
-        id: { in: [...createdIds] },
+        id: { in: [...userIds] },
       },
     });
 
-    createdIds.length = 0;
+    userIds.length = 0;
   });
 
   afterAll(async () => {
@@ -84,7 +112,7 @@ describe('UserRepository integration', () => {
   });
 
   describe('create', () => {
-    it('persists all user fields and returns a domain User', async () => {
+    it('persists all fields and returns a domain User', async () => {
       const user = makeUser({
         roles: [Role.CUSTOMER, Role.DRIVER],
         status: USER_STATUS.SUSPENDED,
@@ -95,9 +123,16 @@ describe('UserRepository integration', () => {
 
       expect(result).toBeInstanceOf(User);
       expect(result.getId()).toBe(user.getId());
-      expect(result.getEmail().getValue()).toBe(user.getEmail().getValue());
-      expect(result.getPasswordHash().getValue()).toBe(originalHash);
-      expect(result.getRoles()).toEqual([Role.CUSTOMER, Role.DRIVER]);
+      expect(result.getEmail().getValue()).toBe(
+        user.getEmail().getValue(),
+      );
+      expect(result.getPasswordHash().getValue()).toBe(
+        TEST_PASSWORD_HASH,
+      );
+      expect(result.getRoles()).toEqual([
+        Role.CUSTOMER,
+        Role.DRIVER,
+      ]);
       expect(result.getStatus()).toBe(USER_STATUS.SUSPENDED);
       expect(result.isEmailVerified()).toBe(true);
       expect(result.getCreatedAt()).toEqual(user.getCreatedAt());
@@ -110,7 +145,7 @@ describe('UserRepository integration', () => {
       expect(stored).toMatchObject({
         id: user.getId(),
         email: user.getEmail().getValue(),
-        passwordHash: originalHash,
+        passwordHash: TEST_PASSWORD_HASH,
         roles: [Role.CUSTOMER, Role.DRIVER],
         status: USER_STATUS.SUSPENDED,
         emailVerified: true,
@@ -120,28 +155,30 @@ describe('UserRepository integration', () => {
     });
 
     it('rejects a duplicate email', async () => {
-      const first = makeUser();
-      await repository.create(first);
+      const first = await seedUser();
 
       const duplicate = makeUser({
-        email: first.getEmail(),
+        email: first.getEmail().getValue(),
       });
 
-      await expect(repository.create(duplicate)).rejects.toMatchObject({
+      await expect(
+        repository.create(duplicate),
+      ).rejects.toMatchObject({
         code: 'P2002',
       });
     });
 
     it('rejects a duplicate ID', async () => {
-      const first = makeUser();
-      await repository.create(first);
+      const first = await seedUser();
 
       const duplicate = makeUser({
         id: first.getId(),
-        email: Email.create(`different-${randomUUID()}@example.com`),
+        email: `different-${randomUUID()}@example.com`,
       });
 
-      await expect(repository.create(duplicate)).rejects.toMatchObject({
+      await expect(
+        repository.create(duplicate),
+      ).rejects.toMatchObject({
         code: 'P2002',
       });
     });
@@ -149,27 +186,27 @@ describe('UserRepository integration', () => {
 
   describe('findById', () => {
     it('returns the matching user', async () => {
-      const user = makeUser();
-      await repository.create(user);
+      const user = await seedUser();
 
       const result = await repository.findById(user.getId());
 
       expect(result).toBeInstanceOf(User);
       expect(result?.getId()).toBe(user.getId());
-      expect(result?.getEmail().getValue()).toBe(user.getEmail().getValue());
+      expect(result?.getEmail().getValue()).toBe(
+        user.getEmail().getValue(),
+      );
     });
 
     it('returns null for an unknown UUID', async () => {
-      const result = await repository.findById(randomUUID());
-
-      expect(result).toBeNull();
+      await expect(
+        repository.findById(randomUUID()),
+      ).resolves.toBeNull();
     });
   });
 
   describe('findByEmail', () => {
     it('returns the matching user', async () => {
-      const user = makeUser();
-      await repository.create(user);
+      const user = await seedUser();
 
       const result = await repository.findByEmail(user.getEmail());
 
@@ -178,18 +215,21 @@ describe('UserRepository integration', () => {
     });
 
     it('returns null for an unknown email', async () => {
-      const result = await repository.findByEmail(
-        Email.create(`missing-${randomUUID()}@example.com`),
+      const email = Email.create(
+        `missing-${randomUUID()}@example.com`,
       );
 
-      expect(result).toBeNull();
+      await expect(
+        repository.findByEmail(email),
+      ).resolves.toBeNull();
     });
 
     it('finds an email normalized by the Email value object', async () => {
-      const user = makeUser();
-      await repository.create(user);
+      const user = await seedUser();
 
-      const email = Email.create(`  ${user.getEmail().getValue().toUpperCase()}  `);
+      const email = Email.create(
+        `  ${user.getEmail().getValue().toUpperCase()}  `,
+      );
 
       const result = await repository.findByEmail(email);
 
@@ -198,38 +238,44 @@ describe('UserRepository integration', () => {
   });
 
   describe('existsByEmail', () => {
-    it('returns true when the email exists', async () => {
-      const user = makeUser();
-      await repository.create(user);
+    it('returns true for an existing email', async () => {
+      const user = await seedUser();
 
-      await expect(repository.existsByEmail(user.getEmail())).resolves.toBe(true);
+      await expect(
+        repository.existsByEmail(user.getEmail()),
+      ).resolves.toBe(true);
     });
 
-    it('returns false when the email does not exist', async () => {
+    it('returns false for an unknown email', async () => {
+      const email = Email.create(
+        `missing-${randomUUID()}@example.com`,
+      );
+
       await expect(
-        repository.existsByEmail(Email.create(`missing-${randomUUID()}@example.com`)),
+        repository.existsByEmail(email),
       ).resolves.toBe(false);
     });
   });
 
-  // Matches the current spelling in your implementation.
   describe('udpate', () => {
     it('persists a changed password hash', async () => {
-      const user = makeUser();
-      await repository.create(user);
+      const user = await seedUser();
 
       user.changePassword(PasswordHash.create(changedHash));
 
       const result = await repository.udpate(user);
-      const stored = await repository.findById(user.getId());
 
+      const stored = await prisma!.user.findUniqueOrThrow({
+        where: { id: user.getId() },
+      });
+
+      expect(result).toBeInstanceOf(User);
       expect(result.getPasswordHash().getValue()).toBe(changedHash);
-      expect(stored?.getPasswordHash().getValue()).toBe(changedHash);
+      expect(stored.passwordHash).toBe(changedHash);
     });
 
-    it('persists changed roles, status and email verification', async () => {
-      const user = makeUser();
-      await repository.create(user);
+    it('persists roles, status and email verification', async () => {
+      const user = await seedUser();
 
       user.assignRole(Role.DRIVER);
       user.suspend(user.getEmail().getValue());
@@ -237,18 +283,21 @@ describe('UserRepository integration', () => {
 
       await repository.udpate(user);
 
-      const stored = await repository.findById(user.getId());
+      const stored = await prisma!.user.findUniqueOrThrow({
+        where: { id: user.getId() },
+      });
 
-      expect(stored?.getRoles()).toEqual([Role.CUSTOMER, Role.DRIVER]);
-      expect(stored?.getStatus()).toBe(USER_STATUS.SUSPENDED);
-      expect(stored?.isEmailVerified()).toBe(true);
+      expect(stored.roles).toEqual([
+        Role.CUSTOMER,
+        Role.DRIVER,
+      ]);
+      expect(stored.status).toBe(USER_STATUS.SUSPENDED);
+      expect(stored.emailVerified).toBe(true);
     });
 
     it('persists a changed email', async () => {
-      const user = makeUser();
-      await repository.create(user);
-
-      const newEmail = Email.create(`updated-${randomUUID()}@example.com`);
+      const user = await seedUser();
+      const newEmail = `updated-${randomUUID()}@example.com`;
 
       const changed = makeUser({
         id: user.getId(),
@@ -258,58 +307,70 @@ describe('UserRepository integration', () => {
 
       await repository.udpate(changed);
 
-      const stored = await repository.findById(user.getId());
+      const stored = await prisma!.user.findUniqueOrThrow({
+        where: { id: user.getId() },
+      });
 
-      expect(stored?.getEmail().getValue()).toBe(newEmail.getValue());
-      await expect(repository.findByEmail(user.getEmail())).resolves.toBeNull();
+      expect(stored.email).toBe(newEmail);
+
+      await expect(
+        repository.findByEmail(user.getEmail()),
+      ).resolves.toBeNull();
     });
 
     it('preserves ID and createdAt and advances updatedAt', async () => {
       const past = new Date('2020-01-01T00:00:00.000Z');
-      const user = makeUser({
+
+      const user = await seedUser({
         createdAt: past,
         updatedAt: past,
       });
 
-      await repository.create(user);
-
       user.verifyEmail();
-      const result = await repository.udpate(user);
-      const stored = await repository.findById(user.getId());
 
-      expect(result).toBeInstanceOf(User);
-      expect(stored?.getId()).toBe(user.getId());
-      expect(stored?.getCreatedAt()).toEqual(past);
-      expect(stored!.getUpdatedAt().getTime()).toBeGreaterThan(past.getTime());
+      await repository.udpate(user);
+
+      const stored = await prisma!.user.findUniqueOrThrow({
+        where: { id: user.getId() },
+      });
+
+      expect(stored.id).toBe(user.getId());
+      expect(stored.createdAt).toEqual(past);
+      expect(stored.updatedAt.getTime()).toBeGreaterThan(
+        past.getTime(),
+      );
     });
 
     it('rejects updating a nonexistent user', async () => {
       const user = makeUser();
 
-      await expect(repository.udpate(user)).rejects.toMatchObject({
+      await expect(
+        repository.udpate(user),
+      ).rejects.toMatchObject({
         code: 'P2025',
       });
     });
 
     it('rejects an email belonging to another user', async () => {
-      const first = makeUser();
-      const second = makeUser();
-
-      await repository.create(first);
-      await repository.create(second);
+      const first = await seedUser();
+      const second = await seedUser();
 
       const changed = makeUser({
         id: second.getId(),
-        email: first.getEmail(),
+        email: first.getEmail().getValue(),
       });
 
-      await expect(repository.udpate(changed)).rejects.toMatchObject({
+      await expect(
+        repository.udpate(changed),
+      ).rejects.toMatchObject({
         code: 'P2002',
       });
 
-      const stored = await repository.findById(second.getId());
+      const stored = await prisma!.user.findUniqueOrThrow({
+        where: { id: second.getId() },
+      });
 
-      expect(stored?.getEmail().getValue()).toBe(second.getEmail().getValue());
+      expect(stored.email).toBe(second.getEmail().getValue());
     });
   });
 });

@@ -11,20 +11,22 @@ import {
   vi,
 } from 'vitest';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from '../../../generated/prisma/client.ts';
+import { PrismaClient } from '../../../generated/prisma/client.js';
+import { RefreshSession } from '../../../src/modules/identity/domain/entities/refresh-session.entity.js';
+import { createTestUser } from '../../factories/user.factory.js';
 import {
-  RefreshSession,
-  type CreateRefreshSessionProps,
-} from '../../../src/modules/identity/domain/entities/refresh-session.entity.ts';
+  buildTestRefreshSession,
+  createTestRefreshSession,
+  type CreateTestRefreshSessionOptions,
+} from '../../factories/refresh-session.factory.js';
 
-// Import dependency tokens without registering the application's services.
 vi.mock(
   '../../../src/infrastructure/container/index.js',
   async () =>
-    import('../../../src/infrastructure/container/tokens/index.ts'),
+    import('../../../src/infrastructure/container/tokens/index.js'),
 );
 
-import { RefreshSessionRepository } from '../../../src/modules/identity/infrastructure/persistence/prisma/refresh-session.repository.ts';
+import { RefreshSessionRepository } from '../../../src/modules/identity/infrastructure/persistence/prisma/refresh-session.repository.js';
 
 describe('RefreshSessionRepository integration', () => {
   let prisma: PrismaClient | undefined;
@@ -33,30 +35,44 @@ describe('RefreshSessionRepository integration', () => {
 
   const sessionIds: string[] = [];
 
-  function makeSession(
-    overrides: Partial<CreateRefreshSessionProps> = {},
-  ): RefreshSession {
+  function requireUserId(): string {
     if (!userId) {
       throw new Error('Test user has not been created');
     }
 
-    const id = randomUUID();
+    return userId;
+  }
+
+  // Build an unsaved session for testing repository.create().
+  function makeSession(
+    overrides: CreateTestRefreshSessionOptions = {},
+    ownerId: string = requireUserId(),
+  ): RefreshSession {
+    const session = buildTestRefreshSession(ownerId, overrides);
+
+    sessionIds.push(session.getId());
+
+    return session;
+  }
+
+  // Insert setup data directly for lookup/update/revoke tests.
+  async function seedSession(
+    overrides: CreateTestRefreshSessionOptions = {},
+  ): Promise<RefreshSession> {
+    const id = overrides.id ?? randomUUID();
+
     sessionIds.push(id);
 
-    return RefreshSession.create(
+    return createTestRefreshSession(
+      prisma!,
+      requireUserId(),
       {
-        userId,
-        tokenHash: `test-token-hash-${randomUUID()}`,
-        expiresAt: new Date(Date.now() + 60 * 60 * 1000),
-        ipAddress: '127.0.0.1',
-        userAgent: 'Vitest',
         ...overrides,
+        id,
       },
-      id,
     );
   }
 
-  // Runs once before this suite.
   beforeAll(async () => {
     const connectionString = process.env.TEST_DATABASE_URL;
 
@@ -87,21 +103,16 @@ describe('RefreshSessionRepository integration', () => {
     repository = new RefreshSessionRepository(prisma);
   });
 
-  // Each test gets its own user.
   beforeEach(async () => {
+    // Track the ID before inserting, so cleanup knows it
+    // even if setup fails after the insert.
     userId = randomUUID();
 
-    await prisma!.user.create({
-      data: {
-        id: userId,
-        email: `session-test-${userId}@example.com`,
-        passwordHash: `$2b$10$${'a'.repeat(53)}`,
-        roles: ['CUSTOMER'],
-      },
+    await createTestUser(prisma!, {
+      id: userId,
     });
   });
 
-  // Remove only records belonging to this test.
   afterEach(async () => {
     if (!prisma) return;
 
@@ -124,13 +135,12 @@ describe('RefreshSessionRepository integration', () => {
     }
   });
 
-  // Runs once after this suite.
   afterAll(async () => {
     await prisma?.$disconnect();
   });
 
   describe('create', () => {
-    it('persists session fields and returns a domain entity', async () => {
+    it('persists all fields and returns a domain session', async () => {
       const session = makeSession();
 
       const result = await repository.create(session);
@@ -141,15 +151,16 @@ describe('RefreshSessionRepository integration', () => {
       expect(result.getTokenHash()).toBe(session.getTokenHash());
       expect(result.getExpiresAt()).toEqual(session.getExpiresAt());
       expect(result.getIpAddress()).toBe('127.0.0.1');
-      expect(result.getUserAgent()).toBe('Vitest');
+      expect(result.getUserAgent()).toBe('vitest');
       expect(result.getLastUsedAt()).toBeNull();
       expect(result.getRevokedAt()).toBeNull();
       expect(result.getCreatedAt()).toEqual(session.getCreatedAt());
       expect(result.getUpdatedAt()).toEqual(session.getUpdatedAt());
 
-      const stored = await prisma!.refreshSession.findUniqueOrThrow({
-        where: { id: session.getId() },
-      });
+      const stored =
+        await prisma!.refreshSession.findUniqueOrThrow({
+          where: { id: session.getId() },
+        });
 
       expect(stored).toMatchObject({
         id: session.getId(),
@@ -157,7 +168,7 @@ describe('RefreshSessionRepository integration', () => {
         tokenHash: session.getTokenHash(),
         expiresAt: session.getExpiresAt(),
         ipAddress: '127.0.0.1',
-        userAgent: 'Vitest',
+        userAgent: 'vitest',
         lastUsedAt: null,
         revokedAt: null,
         createdAt: session.getCreatedAt(),
@@ -165,7 +176,7 @@ describe('RefreshSessionRepository integration', () => {
       });
     });
 
-    it('supports missing optional IP address and user agent', async () => {
+    it('supports null IP address and user agent', async () => {
       const session = makeSession({
         ipAddress: null,
         userAgent: null,
@@ -173,16 +184,17 @@ describe('RefreshSessionRepository integration', () => {
 
       await repository.create(session);
 
-      const stored = await repository.findById(session.getId());
+      const stored =
+        await prisma!.refreshSession.findUniqueOrThrow({
+          where: { id: session.getId() },
+        });
 
-      expect(stored).not.toBeNull();
-      expect(stored?.getIpAddress()).toBeNull();
-      expect(stored?.getUserAgent()).toBeNull();
+      expect(stored.ipAddress).toBeNull();
+      expect(stored.userAgent).toBeNull();
     });
 
     it('rejects a duplicate token hash', async () => {
-      const first = makeSession();
-      await repository.create(first);
+      const first = await seedSession();
 
       const duplicate = makeSession({
         tokenHash: first.getTokenHash(),
@@ -196,20 +208,21 @@ describe('RefreshSessionRepository integration', () => {
     });
 
     it('rejects a duplicate session ID', async () => {
-      const session = makeSession();
-      await repository.create(session);
+      const first = await seedSession();
+
+      const duplicate = makeSession({
+        id: first.getId(),
+      });
 
       await expect(
-        repository.create(session),
+        repository.create(duplicate),
       ).rejects.toMatchObject({
         code: 'P2002',
       });
     });
 
-    it('rejects a session belonging to a nonexistent user', async () => {
-      const session = makeSession({
-        userId: randomUUID(),
-      });
+    it('rejects a session for a nonexistent user', async () => {
+      const session = makeSession({}, randomUUID());
 
       await expect(
         repository.create(session),
@@ -221,8 +234,7 @@ describe('RefreshSessionRepository integration', () => {
 
   describe('findById', () => {
     it('returns the matching session', async () => {
-      const session = makeSession();
-      await repository.create(session);
+      const session = await seedSession();
 
       const result = await repository.findById(session.getId());
 
@@ -232,16 +244,15 @@ describe('RefreshSessionRepository integration', () => {
     });
 
     it('returns null for an unknown session ID', async () => {
-      const result = await repository.findById(randomUUID());
-
-      expect(result).toBeNull();
+      await expect(
+        repository.findById(randomUUID()),
+      ).resolves.toBeNull();
     });
   });
 
   describe('findByTokenHash', () => {
     it('returns the matching session', async () => {
-      const session = makeSession();
-      await repository.create(session);
+      const session = await seedSession();
 
       const result = await repository.findByTokenHash(
         session.getTokenHash(),
@@ -253,23 +264,18 @@ describe('RefreshSessionRepository integration', () => {
     });
 
     it('returns null for an unknown token hash', async () => {
-      const result = await repository.findByTokenHash(
-        `missing-${randomUUID()}`,
-      );
-
-      expect(result).toBeNull();
+      await expect(
+        repository.findByTokenHash(`missing-${randomUUID()}`),
+      ).resolves.toBeNull();
     });
   });
 
   describe('findByUserId', () => {
-    it('returns only that user’s sessions, newest first', async () => {
-      const older = makeSession();
-      const newer = makeSession();
+    it('returns the user’s sessions newest first', async () => {
+      const older = await seedSession();
+      const newer = await seedSession();
 
-      await repository.create(older);
-      await repository.create(newer);
-
-      // Fixed timestamps make the ordering check deterministic.
+      // Use distinct fixed dates to make ordering predictable.
       await prisma!.refreshSession.update({
         where: { id: older.getId() },
         data: {
@@ -284,7 +290,9 @@ describe('RefreshSessionRepository integration', () => {
         },
       });
 
-      const result = await repository.findByUserId(userId!);
+      const result = await repository.findByUserId(
+        requireUserId(),
+      );
 
       expect(result).toHaveLength(2);
       expect(result?.map((session) => session.getId())).toEqual([
@@ -299,26 +307,23 @@ describe('RefreshSessionRepository integration', () => {
     });
 
     it('returns an empty array when the user has no sessions', async () => {
-      const result = await repository.findByUserId(userId!);
-
-      expect(result).toEqual([]);
+      await expect(
+        repository.findByUserId(requireUserId()),
+      ).resolves.toEqual([]);
     });
 
     it('does not return another user’s sessions', async () => {
-      const session = makeSession();
-      await repository.create(session);
+      await seedSession();
 
-      const result = await repository.findByUserId(randomUUID());
-
-      expect(result).toEqual([]);
+      await expect(
+        repository.findByUserId(randomUUID()),
+      ).resolves.toEqual([]);
     });
   });
 
-  // Uses the spelling currently present in your repository.
   describe('udpate', () => {
-    it('persists lastUsedAt after the session is used', async () => {
-      const session = makeSession();
-      await repository.create(session);
+    it('persists lastUsedAt and updatedAt', async () => {
+      const session = await seedSession();
 
       const usedAt = new Date(
         session.getCreatedAt().getTime() + 1000,
@@ -327,45 +332,49 @@ describe('RefreshSessionRepository integration', () => {
       session.markAsUsed(usedAt);
 
       const result = await repository.udpate(session);
-      const stored = await repository.findById(session.getId());
+
+      const stored =
+        await prisma!.refreshSession.findUniqueOrThrow({
+          where: { id: session.getId() },
+        });
 
       expect(result).toBeInstanceOf(RefreshSession);
       expect(result.getLastUsedAt()).toEqual(usedAt);
-      expect(stored?.getLastUsedAt()).toEqual(usedAt);
-      expect(stored?.getUpdatedAt()).toEqual(usedAt);
+      expect(stored.lastUsedAt).toEqual(usedAt);
+      expect(stored.updatedAt).toEqual(usedAt);
     });
 
     it('persists revocation through the entity', async () => {
-      const session = makeSession();
-      await repository.create(session);
-
+      const session = await seedSession();
       const revokedAt = new Date();
+
       session.revoke(revokedAt);
 
       await repository.udpate(session);
 
-      const stored = await repository.findById(session.getId());
+      const stored =
+        await prisma!.refreshSession.findUniqueOrThrow({
+          where: { id: session.getId() },
+        });
 
-      expect(stored?.getRevokedAt()).toEqual(revokedAt);
-      expect(stored?.isRevoked()).toBe(true);
-      expect(stored?.isActive()).toBe(false);
+      expect(stored.revokedAt).toEqual(revokedAt);
     });
 
     it('preserves ID, user ID and createdAt', async () => {
-      const session = makeSession();
-      await repository.create(session);
+      const session = await seedSession();
 
       session.markAsUsed();
 
       await repository.udpate(session);
 
-      const stored = await repository.findById(session.getId());
+      const stored =
+        await prisma!.refreshSession.findUniqueOrThrow({
+          where: { id: session.getId() },
+        });
 
-      expect(stored?.getId()).toBe(session.getId());
-      expect(stored?.getUserId()).toBe(userId);
-      expect(stored?.getCreatedAt()).toEqual(
-        session.getCreatedAt(),
-      );
+      expect(stored.id).toBe(session.getId());
+      expect(stored.userId).toBe(userId);
+      expect(stored.createdAt).toEqual(session.getCreatedAt());
     });
 
     it('rejects updating a nonexistent session', async () => {
@@ -380,34 +389,32 @@ describe('RefreshSessionRepository integration', () => {
   });
 
   describe('revoke', () => {
-    it('saves the supplied revocation timestamp', async () => {
-      const session = makeSession();
-      await repository.create(session);
-
+    it('persists the supplied revocation timestamp', async () => {
+      const session = await seedSession();
       const revokedAt = new Date();
 
       await repository.revoke(session.getId(), revokedAt);
 
-      const stored = await repository.findById(session.getId());
+      const stored =
+        await prisma!.refreshSession.findUniqueOrThrow({
+          where: { id: session.getId() },
+        });
 
-      expect(stored?.getRevokedAt()).toEqual(revokedAt);
-      expect(stored?.isRevoked()).toBe(true);
-      expect(stored?.isActive()).toBe(false);
+      expect(stored.revokedAt).toEqual(revokedAt);
     });
 
     it('does not revoke another session', async () => {
-      const first = makeSession();
-      const second = makeSession();
-
-      await repository.create(first);
-      await repository.create(second);
+      const first = await seedSession();
+      const second = await seedSession();
 
       await repository.revoke(first.getId(), new Date());
 
-      const stored = await repository.findById(second.getId());
+      const stored =
+        await prisma!.refreshSession.findUniqueOrThrow({
+          where: { id: second.getId() },
+        });
 
-      expect(stored).not.toBeNull();
-      expect(stored?.getRevokedAt()).toBeNull();
+      expect(stored.revokedAt).toBeNull();
     });
 
     it('rejects revoking a nonexistent session', async () => {
