@@ -7,7 +7,7 @@ export class UserMapper {
 
   //It converts a Prisma user into your domain User entity.
   public static toDomain(prismaUser: PrismaUser): User {
-    return new User({
+    return User.rehydrate({
       id: prismaUser.id,
       email: Email.create(prismaUser.email),
       passwordHash: PasswordHash.create(prismaUser.passwordHash),

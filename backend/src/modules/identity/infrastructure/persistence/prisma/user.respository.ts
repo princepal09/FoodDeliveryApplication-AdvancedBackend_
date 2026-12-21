@@ -4,13 +4,13 @@ import { InfrastructureTokens } from '../../../../../infrastructure/container/in
 import { User } from '../../../domain/entities/index.js';
 import { UserMapper } from './mappers/index.js';
 import { Email } from '../../../domain/value-objects/email.vo.js';
-import { PrismaClient } from '../../../../../../generated/prisma/client.js';
+import type { PrismaExecutor } from '../../../../../infrastructure/database/prisma-client.type.js';
 
 @injectable()
 export class UserRepository implements IUserRepository {
   constructor(
     @inject(InfrastructureTokens.PrismaClient)
-    private readonly prisma: PrismaClient,
+    private readonly prisma: PrismaExecutor,
   ) {}
 
   async create(user: User): Promise<User> {

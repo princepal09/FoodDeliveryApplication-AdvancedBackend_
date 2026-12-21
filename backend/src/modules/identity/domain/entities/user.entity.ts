@@ -40,6 +40,33 @@ export class User {
     this.updatedAt = params.updatedAt ? new Date(params.updatedAt.getTime()) : now;
   }
 
+  public static create(params: { email: Email; passwordHash: PasswordHash }): User {
+    const now = new Date();
+    return new User({
+      id: crypto.randomUUID(),
+      email: params.email,
+      passwordHash: params.passwordHash,
+      roles: [Role.CUSTOMER],
+      status: USER_STATUS.ACTIVE,
+      emailVerified: false,
+      createdAt: now,
+      updatedAt: now,
+    });
+  }
+
+  public static rehydrate(params: {
+    id: string;
+    email: Email;
+    passwordHash: PasswordHash;
+    roles: Iterable<Role>;
+    status: USER_STATUS;
+    emailVerified: boolean;
+    createdAt: Date;
+    updatedAt: Date;
+  }): User {
+    return new User(params);
+  }
+
   public getId(): string {
     return this.id;
   }

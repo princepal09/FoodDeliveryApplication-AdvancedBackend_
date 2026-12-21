@@ -5,5 +5,7 @@ export const IdentityTokens = {
 
   PasswordHasher: Symbol.for('Identity.PasswordHasher'),
 
-  JwtService: Symbol.for('Identity.JwtService')
+  JwtService: Symbol.for('Identity.JwtService'),
+  
+  TokenHasher: Symbol.for('Identity.TokenHasher')
 } as const;
