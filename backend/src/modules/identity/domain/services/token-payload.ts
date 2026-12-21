@@ -5,6 +5,8 @@ export interface TokenPayload {
   sub: string;
   roles: Role[];
   type: TokenType;
+  iss?: string;
+  aud?: string;
   iat?: number;
   exp?: number;
 }
