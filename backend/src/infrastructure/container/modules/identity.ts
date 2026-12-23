@@ -7,6 +7,8 @@ import {
 import { BcryptPasswordHasher } from '../../../modules/identity/infrastructure/security/bcrpyt-password-hasher.js';
 import { JwtService } from '../../../modules/identity/infrastructure/security/jwt/jwt.service.js';
 import { Sha256TokenHasher } from '../../../modules/identity/infrastructure/security/sha256-token-hasher.js';
+import { IdentityTransaction } from '../../../modules/identity/infrastructure/persistence/prisma/identity.transaction.js';
+import { RegisterUserUseCaseImpl } from '../../../modules/identity/application/use-cases/register-user.use-case.impl.js';
 
 export const registerIdentity = (): void => {
   container.register(IdentityTokens.UserRepository, {
@@ -21,7 +23,13 @@ export const registerIdentity = (): void => {
 
   container.registerSingleton(IdentityTokens.JwtService, JwtService);
 
-  container.register(IdentityTokens.TokenHash, {
+  container.register(IdentityTokens.TokenHasher, {
     useClass: Sha256TokenHasher,
   });
+
+  container.register(IdentityTokens.Transaction, {
+    useClass: IdentityTransaction,
+  });
+  
+  container.registerSingleton(IdentityTokens.RegisterUserUseCase, RegisterUserUseCaseImpl)
 };

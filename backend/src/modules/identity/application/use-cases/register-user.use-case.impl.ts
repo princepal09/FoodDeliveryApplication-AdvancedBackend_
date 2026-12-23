@@ -1,25 +1,20 @@
 import { RegisterUserUseCase } from './index.js';
-import type {
-  IRefreshSessionRepository,
-  IUserRepository,
-} from '../../domain/repositories/index.js';
 import { RegisterUserResult } from '../dto/register-user-result.dto.js';
 import { RegisterUserInput } from '../dto/register-user.dto.js';
 import { inject, injectable } from 'tsyringe';
 import { Email } from '../../domain/value-objects/email.vo.js';
-import { EmailAlreadyRegisteredError } from '../../domain/errors/email-alredy-register.error.js';
 import { IdentityTokens } from '../../infrastructure/tokens/identity.token.js';
 import { User } from '../../domain/entities/user.entity.js';
 import type { IJwtService, ITokenHasher, IPasswordHasher } from '../../domain/services/index.js';
 import { TokenType } from '../../domain/enums/token-type.enum.js';
 import { env } from '../../../../app/config/env.config.js';
+import { IdentityTransaction } from '../../infrastructure/persistence/prisma/identity.transaction.js';
+import { EmailAlreadyRegisteredError } from '../../domain/errors/email-alredy-register.error.js';
 import { RefreshSession } from '../../domain/entities/refresh-session.entity.js';
 
 @injectable()
 export class RegisterUserUseCaseImpl implements RegisterUserUseCase {
   constructor(
-    private readonly userRepo: IUserRepository,
-
     @inject(IdentityTokens.PasswordHasher)
     private readonly passwordHasher: IPasswordHasher,
 
@@ -29,31 +24,24 @@ export class RegisterUserUseCaseImpl implements RegisterUserUseCase {
     @inject(IdentityTokens.TokenHasher)
     private readonly tokenHasher: ITokenHasher,
 
-    @inject(IdentityTokens.RefreshSessionRepository)
-    private readonly refrehSessionRepo: IRefreshSessionRepository,
+    @inject(IdentityTokens.Transaction)
+    private readonly transaction: IdentityTransaction,
   ) {}
 
   async execute(input: RegisterUserInput): Promise<RegisterUserResult> {
     const email = Email.create(input.email);
 
-    const existingUser = await this.userRepo.existsByEmail(email);
-
-    if (existingUser) {
-      throw new EmailAlreadyRegisteredError();
-    }
-
     const passwordHash = await this.passwordHasher.hashPassword(input.password);
 
+    // const newUser = await this.userRepo.create(user);
     const user = User.create({
       email,
       passwordHash,
     });
 
-    const newUser = await this.userRepo.create(user);
-
     const accessToken = await this.jwtService.signAccessToken({
-      sub: newUser.getId(),
-      roles: newUser.getRoles(),
+      sub: user.getId(),
+      roles: user.getRoles(),
       type: TokenType.ACCESS,
       iat: Date.now(),
       exp: env.JWT_ACCESS_EXPIRES_IN,
@@ -62,8 +50,8 @@ export class RegisterUserUseCaseImpl implements RegisterUserUseCase {
     });
 
     const refreshToken = await this.jwtService.signRefreshToken({
-      sub: newUser.getId(),
-      roles: newUser.getRoles(),
+      sub: user.getId(),
+      roles: user.getRoles(),
       type: TokenType.REFRESH,
       iat: Date.now(),
       exp: env.JWT_REFRESH_EXPIRES_IN,
@@ -73,20 +61,33 @@ export class RegisterUserUseCaseImpl implements RegisterUserUseCase {
 
     const hashedRefreshToken = this.tokenHasher.hash(refreshToken);
 
-    const expiresAt = new Date(Date.now() + env.JWT_REFRESH_EXPIRES_IN * 1000);
+    const refreshSessionExpiresAt = new Date(Date.now() + env.JWT_REFRESH_EXPIRES_IN * 1000);
+    const newUser = await this.transaction.execute(
+      async ({ userRepository, refreshSessionRepository }) => {
+        const existingUser = await userRepository.existsByEmail(email);
 
-    const refreshSession = RefreshSession.create(
-      {
-        userId: newUser.getId(),
-        tokenHash: hashedRefreshToken,
-        expiresAt: expiresAt,
-        ipAddress: null,
-        userAgent: null,
+        if (existingUser) {
+          throw new EmailAlreadyRegisteredError();
+        }
+
+        const createdUser = await userRepository.create(user);
+
+        const refreshSession = RefreshSession.create(
+          {
+            userId: createdUser.getId(),
+            tokenHash: hashedRefreshToken,
+            expiresAt: refreshSessionExpiresAt,
+            ipAddress: null,
+            userAgent: null,
+          },
+          crypto.randomUUID(),
+        );
+
+        await refreshSessionRepository.create(refreshSession);
+
+        return createdUser;
       },
-      crypto.randomUUID(),
     );
-
-    await this.refrehSessionRepo.create(refreshSession);
 
     return {
       user: {
@@ -97,7 +98,7 @@ export class RegisterUserUseCaseImpl implements RegisterUserUseCase {
         emailVerified: newUser.isEmailVerified(),
       },
       accessToken,
-      refreshToken: hashedRefreshToken,
+      refreshToken,
     };
   }
 }
