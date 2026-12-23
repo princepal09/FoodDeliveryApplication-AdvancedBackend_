@@ -2,10 +2,9 @@ import { inject, injectable } from 'tsyringe';
 import { InfrastructureTokens } from '../../infrastructure/container/index.js';
 import type { ILogger } from '../../shared/logger/logger.interface.js';
 import { ErrorRequestHandler, NextFunction, Request, Response } from 'express';
-import { AppError } from '../../shared/errors/AppError.js';
 import type { Env } from '../config/env.schema.js';
-import { InternalServerError } from '../../shared/errors/InternalServerError.js';
 import { ErrorSerializer } from '../../shared/errors/error.serializer.js';
+import { mapError } from '../../shared/errors/error-mapper.js';
 
 @injectable()
 export class ErrorHandlerMiddleware {
@@ -30,12 +29,7 @@ export class ErrorHandlerMiddleware {
       return;
     }
 
-    const appError =
-      error instanceof AppError
-        ? error
-        : new InternalServerError(
-            this.env.NODE_ENV === 'production' ? 'An unexpected error occurred' : error.message,
-          );
+    const appError = mapError(error, this.env.NODE_ENV === "production")
 
     if (appError.isOperational) {
       this.logger.warn(appError.message, {
