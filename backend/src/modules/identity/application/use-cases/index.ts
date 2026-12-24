@@ -1,1 +1,1 @@
-export type {RegisterUserUseCase} from "./register-user.use-case.js"
+export type { RegisterUserUseCase } from "./register-user.use-case.js"

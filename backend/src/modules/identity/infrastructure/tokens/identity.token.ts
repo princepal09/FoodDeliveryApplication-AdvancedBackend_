@@ -12,4 +12,6 @@ export const IdentityTokens = {
   Transaction: Symbol.for('Identity.Transaction'),
   
   RegisterUserUseCase: Symbol.for('Identity.RegisterUserUseCase'),
+
+  LoginUserUseCase: Symbol.for('Identity.LoginUserUseCase')
 } as const;

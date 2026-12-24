@@ -1,6 +1,8 @@
 import { EmailAlreadyRegisteredError } from '../../modules/identity/domain/errors/email-alredy-register.error.js';
+import { InvalidCredentialError } from '../../modules/identity/domain/errors/invalid-credentials.error.js';
 import { AppError } from './AppError.js';
 import { ConflictError } from './ConflictError.js';
+import { CredentialError } from './CredentialError.js';
 
 import { InternalServerError } from './InternalServerError.js';
 
@@ -11,6 +13,10 @@ export const mapError = (error: Error, isProduction: boolean): AppError => {
 
   if (error instanceof EmailAlreadyRegisteredError) {
     return new ConflictError(error.message, "EMAIL_ALREADY_REGISTERED")
+  }
+  
+  if (error instanceof InvalidCredentialError) {
+    return new CredentialError(error.message, "INVALID_CREDENTIALS")
   }
 
   // if (error instanceof AuthenticationError) {
