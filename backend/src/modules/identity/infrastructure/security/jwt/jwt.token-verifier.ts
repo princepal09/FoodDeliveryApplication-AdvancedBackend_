@@ -1,8 +1,8 @@
-import { JWTPayload, jwtVerify } from 'jose';
+import { JWTPayload, errors, jwtVerify } from 'jose';
 import { TokenPayload } from '../../../domain/services/token-payload.js';
 import { JwtClaims, JwtConfig } from './jwt.types.js';
 import { TokenType } from '../../../domain/enums/token-type.enum.js';
-import { JWTInvalidTokenTypeError, JWTSubjectMissingError } from '../../../domain/errors/index.js';
+import { AuthenticationError } from '../../../../../shared/errors/AuthenticationError.js';
 
 export class JWTTokenVerifier {
   constructor(private readonly config: JwtConfig) {}
@@ -16,11 +16,11 @@ export class JWTTokenVerifier {
 
   private validateClaims(payload: JWTPayload): JwtClaims {
     if (!payload.sub) {
-      throw new JWTSubjectMissingError();
+      throw new AuthenticationError('JWT Subject Missing');
     }
 
     if (payload.type !== TokenType.ACCESS && payload.type !== TokenType.REFRESH) {
-      throw new JWTInvalidTokenTypeError();
+      throw new AuthenticationError('Invalid JWT Token Type');
     }
 
     const roles = payload.roles;
@@ -29,7 +29,7 @@ export class JWTTokenVerifier {
       roles !== undefined &&
       (!Array.isArray(roles) || !roles.every((role): role is string => typeof role === 'string'))
     ) {
-      throw new JWTInvalidTokenTypeError();
+      throw new AuthenticationError('Invalid JWT roles claim');
     }
 
     return {
@@ -44,14 +44,23 @@ export class JWTTokenVerifier {
   }
 
   private async verify(token: string, expectedType: TokenType): Promise<JwtClaims> {
-    const secret = this.getSecret(expectedType);
+    try {
+      const secret = this.getSecret(expectedType);
 
-    const { payload } = await jwtVerify(token, secret, {
-      issuer: this.config.issuer,
-      audience: this.config.audience,
-      algorithms: ['HS256'],
-    });
-    return this.validateClaims(payload);
+      const { payload } = await jwtVerify(token, secret, {
+        issuer: this.config.issuer,
+        audience: this.config.audience,
+        algorithms: ['HS256'],
+      });
+
+      return this.validateClaims(payload);
+    } catch (err) {
+      if (err instanceof errors.JOSEError) {
+        throw new AuthenticationError('Invalid or expired access token');
+      }
+
+      throw err;
+    }
   }
 
   private toTokenPayload(payload: JwtClaims): TokenPayload {
@@ -70,7 +79,7 @@ export class JWTTokenVerifier {
     const payload = await this.verify(token, TokenType.ACCESS);
 
     if (payload.type !== TokenType.ACCESS) {
-      throw new JWTInvalidTokenTypeError();
+      throw new AuthenticationError('Invalid JWT token type');
     }
     return this.toTokenPayload(payload);
   }
@@ -78,7 +87,7 @@ export class JWTTokenVerifier {
   async verifyRefreshToken(token: string): Promise<TokenPayload> {
     const payload = await this.verify(token, TokenType.REFRESH);
     if (payload.type !== TokenType.REFRESH) {
-      throw new JWTInvalidTokenTypeError();
+      throw new AuthenticationError('Invalid JWT token type');
     }
     return this.toTokenPayload(payload);
   }

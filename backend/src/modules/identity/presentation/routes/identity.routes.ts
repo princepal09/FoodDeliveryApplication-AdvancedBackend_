@@ -5,11 +5,15 @@ import { validate } from '../../../../shared/validation/validate.js';
 import { registerUserSchema } from '../../validators/register-user.validator.js';
 import { loginUserSchema } from '../../validators/login-user.validator.js';
 import { LoginUserController } from '../controllers/login-user.controller.js';
+import { AuthenticationMiddleware } from '../../../../app/middleware/authentication.middleware.js';
+import { GetCurrentUserController } from '../controllers/get-current-user.controller.js';
 
 const router = express.Router();
 
 const registerUserController = container.resolve(RegisterUserController);
 const loginUserController = container.resolve(LoginUserController);
+const authenticationMiddleware = container.resolve(AuthenticationMiddleware);
+const getCurrentUserController = container.resolve(GetCurrentUserController);
 
 router.post(
   '/register',
@@ -23,6 +27,12 @@ router.post(
   '/login',
   validate({ body: loginUserSchema }),
   loginUserController.handle.bind(loginUserController),
+);
+
+router.get(
+  '/me',
+  authenticationMiddleware.authenticate,
+  getCurrentUserController.handle.bind(getCurrentUserController),
 );
 
 export default router;

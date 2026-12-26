@@ -10,6 +10,7 @@ import { Sha256TokenHasher } from '../../../modules/identity/infrastructure/secu
 import { IdentityTransaction } from '../../../modules/identity/infrastructure/persistence/prisma/identity.transaction.js';
 import { RegisterUserUseCaseImpl } from '../../../modules/identity/application/use-cases/register-user.use-case.impl.js';
 import { LoginUserUseCaseImpl } from '../../../modules/identity/application/use-cases/login-user.use.case.impl.js';
+import { GetCurrentUserUseCaseImpl } from '../../../modules/identity/application/use-cases/get-current-user.use.case.impl.js';
 
 export const registerIdentity = (): void => {
   container.register(IdentityTokens.UserRepository, {
@@ -35,4 +36,6 @@ export const registerIdentity = (): void => {
   container.registerSingleton(IdentityTokens.RegisterUserUseCase, RegisterUserUseCaseImpl);
 
   container.registerSingleton(IdentityTokens.LoginUserUseCase, LoginUserUseCaseImpl);
+
+  container.registerSingleton(IdentityTokens.GetCurrentUserUseCase, GetCurrentUserUseCaseImpl);
 };
