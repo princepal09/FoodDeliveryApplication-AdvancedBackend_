@@ -95,5 +95,4 @@ export class RefreshSessionRepository implements IRefreshSessionRepository {
       },
     });
   }
-  
 }

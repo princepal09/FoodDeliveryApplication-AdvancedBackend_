@@ -1,4 +1,3 @@
-
 export const IdentityTokens = {
   UserRepository: Symbol.for('Identity.UserRepository'),
 

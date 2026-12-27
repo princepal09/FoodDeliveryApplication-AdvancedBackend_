@@ -51,7 +51,7 @@ export class LoginUserUseCaseImpl implements LoginUserUseCase {
     }
 
     const accessTokenIssuedAt = Math.floor(Date.now() / 1000);
-    
+
     const accessToken = await this.jwtService.signAccessToken({
       sub: user.getId(),
       roles: user.getRoles(),
@@ -72,8 +72,7 @@ export class LoginUserUseCaseImpl implements LoginUserUseCase {
       exp: env.JWT_REFRESH_EXPIRES_IN,
       iss: env.JWT_ISSUER,
       aud: env.JWT_AUDIENCE,
-    }); 
-    
+    });
 
     const hashedRefreshToken = this.tokenHasher.hash(refreshToken);
 

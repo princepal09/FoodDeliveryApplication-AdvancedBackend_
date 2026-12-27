@@ -74,7 +74,7 @@ export class DatabaseService {
     }
   };
 
-  public getClient = ():PrismaClient => {
-    return this.prisma
-  }
- }
+  public getClient = (): PrismaClient => {
+    return this.prisma;
+  };
+}

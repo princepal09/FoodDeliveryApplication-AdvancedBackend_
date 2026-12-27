@@ -29,7 +29,7 @@ export class ErrorHandlerMiddleware {
       return;
     }
 
-    const appError = mapError(error, this.env.NODE_ENV === "production")
+    const appError = mapError(error, this.env.NODE_ENV === 'production');
 
     if (appError.isOperational) {
       this.logger.warn(appError.message, {

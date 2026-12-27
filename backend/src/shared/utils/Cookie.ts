@@ -1,14 +1,13 @@
-import { Response } from "express";
-import { env } from "../../app/config/env.config.js";
+import { Response } from 'express';
+import { env } from '../../app/config/env.config.js';
 
 export const setRefreshSessionCookie = (res: Response, refreshToken: string) => {
   const refreshTokenMaxAge = env.JWT_REFRESH_EXPIRES_IN * 1000;
-  
-  res.cookie("refreshToken", refreshToken, {
+
+  res.cookie('refreshToken', refreshToken, {
     httpOnly: true,
-    secure: env.NODE_ENV === "production",
-    sameSite: "lax",
-    maxAge: refreshTokenMaxAge
-  })
-  
-}
+    secure: env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    maxAge: refreshTokenMaxAge,
+  });
+};

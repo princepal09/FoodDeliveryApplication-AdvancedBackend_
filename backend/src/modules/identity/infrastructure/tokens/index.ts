@@ -1,1 +1,1 @@
-export * from "./identity.token.js"
+export * from './identity.token.js';

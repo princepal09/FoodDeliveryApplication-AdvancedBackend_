@@ -48,7 +48,7 @@ export class RefreshSession {
       userId: props.userId,
       tokenHash: props.tokenHash,
       expiresAt: props.expiresAt,
-      lastUsedAt:null,
+      lastUsedAt: null,
       revokedAt: null,
       ipAddress: props.ipAddress ?? null,
       userAgent: props.userAgent ?? null,

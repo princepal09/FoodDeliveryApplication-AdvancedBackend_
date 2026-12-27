@@ -14,14 +14,14 @@ export interface IAuthorizationService {
 @injectable()
 export class AuthorizationService implements IAuthorizationService {
   hasPermission(roles: readonly Role[], permission: Permission): boolean {
-    return roles.some((role) => ROLE_PERMISSIONS[role]?.includes(permission) ?? false )
+    return roles.some((role) => ROLE_PERMISSIONS[role]?.includes(permission) ?? false);
   }
 
   hasAnyPermission(roles: readonly Role[], permissions: readonly Permission[]): boolean {
-    return permissions.some((permission) => this.hasPermission(roles, permission)  )
+    return permissions.some((permission) => this.hasPermission(roles, permission));
   }
 
   hasAllPermissions(roles: readonly Role[], permissions: readonly Permission[]): boolean {
-    return permissions.every((permission) => this.hasPermission(roles, permission) )
+    return permissions.every((permission) => this.hasPermission(roles, permission));
   }
 }

@@ -40,5 +40,5 @@ export const registerIdentity = (): void => {
 
   container.registerSingleton(IdentityTokens.GetCurrentUserUseCase, GetCurrentUserUseCaseImpl);
 
-  container.registerSingleton(IdentityTokens.AuthorizationService, AuthorizationService)
+  container.registerSingleton(IdentityTokens.AuthorizationService, AuthorizationService);
 };

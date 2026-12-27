@@ -40,7 +40,7 @@ export class RegisterUserUseCaseImpl implements RegisterUserUseCase {
     });
 
     const accessTokenIssuedAt = Math.floor(Date.now() / 1000);
-    
+
     const accessToken = await this.jwtService.signAccessToken({
       sub: user.getId(),
       roles: user.getRoles(),

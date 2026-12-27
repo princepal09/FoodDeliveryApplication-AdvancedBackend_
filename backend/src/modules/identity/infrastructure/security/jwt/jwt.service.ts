@@ -21,7 +21,6 @@ export class JwtService implements IJwtService {
       refreshTokenExpiresIn: Number(env.JWT_REFRESH_EXPIRES_IN ?? 604800),
     };
 
-
     this.tokenFactory = new JwtTokenFactory(config);
     this.tokenVerifier = new JWTTokenVerifier(config);
   }

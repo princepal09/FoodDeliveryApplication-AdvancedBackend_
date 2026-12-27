@@ -4,7 +4,6 @@ import { Role, USER_STATUS } from '../../../../domain/enums/index.js';
 import { Email, PasswordHash } from '../../../../domain/value-objects/index.js';
 
 export class UserMapper {
-
   //It converts a Prisma user into your domain User entity.
   public static toDomain(prismaUser: PrismaUser): User {
     return User.rehydrate({

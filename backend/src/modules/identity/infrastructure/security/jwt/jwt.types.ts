@@ -1,4 +1,4 @@
-import { TokenType } from "../../../domain/enums/index.js";
+import { TokenType } from '../../../domain/enums/index.js';
 
 export interface JwtConfig {
   accessTokenSecret: string;

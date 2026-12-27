@@ -33,7 +33,7 @@ export class RefreshSessionMapper {
       updatedAt: session.getUpdatedAt(),
     };
   }
-  
+
   public static toUpdatePersistance(session: RefreshSession) {
     return {
       expiresAt: session.getExpiresAt(),
