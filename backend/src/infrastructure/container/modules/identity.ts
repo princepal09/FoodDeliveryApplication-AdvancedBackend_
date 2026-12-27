@@ -11,6 +11,7 @@ import { IdentityTransaction } from '../../../modules/identity/infrastructure/pe
 import { RegisterUserUseCaseImpl } from '../../../modules/identity/application/use-cases/register-user.use-case.impl.js';
 import { LoginUserUseCaseImpl } from '../../../modules/identity/application/use-cases/login-user.use.case.impl.js';
 import { GetCurrentUserUseCaseImpl } from '../../../modules/identity/application/use-cases/get-current-user.use.case.impl.js';
+import { AuthorizationService } from '../../../modules/identity/domain/authorization/authorization.service.js';
 
 export const registerIdentity = (): void => {
   container.register(IdentityTokens.UserRepository, {
@@ -38,4 +39,6 @@ export const registerIdentity = (): void => {
   container.registerSingleton(IdentityTokens.LoginUserUseCase, LoginUserUseCaseImpl);
 
   container.registerSingleton(IdentityTokens.GetCurrentUserUseCase, GetCurrentUserUseCaseImpl);
+
+  container.registerSingleton(IdentityTokens.AuthorizationService, AuthorizationService)
 };

@@ -1,3 +1,4 @@
+
 export const IdentityTokens = {
   UserRepository: Symbol.for('Identity.UserRepository'),
 
@@ -12,6 +13,8 @@ export const IdentityTokens = {
   Transaction: Symbol.for('Identity.Transaction'),
 
   RegisterUserUseCase: Symbol.for('Identity.RegisterUserUseCase'),
+
+  AuthorizationService: Symbol.for('Identity.AuthorizationService'),
 
   LoginUserUseCase: Symbol.for('Identity.LoginUserUseCase'),
 
