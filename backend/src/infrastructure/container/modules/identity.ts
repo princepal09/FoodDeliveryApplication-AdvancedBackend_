@@ -12,6 +12,7 @@ import { RegisterUserUseCaseImpl } from '../../../modules/identity/application/u
 import { LoginUserUseCaseImpl } from '../../../modules/identity/application/use-cases/login-user.use.case.impl.js';
 import { GetCurrentUserUseCaseImpl } from '../../../modules/identity/application/use-cases/get-current-user.use.case.impl.js';
 import { AuthorizationService } from '../../../modules/identity/domain/authorization/authorization.service.js';
+import { RefreshTokenUseCaseImpl } from '../../../modules/identity/application/use-cases/refresh-token.use.case.impl.js';
 
 export const registerIdentity = (): void => {
   container.register(IdentityTokens.UserRepository, {
@@ -39,6 +40,8 @@ export const registerIdentity = (): void => {
   container.registerSingleton(IdentityTokens.LoginUserUseCase, LoginUserUseCaseImpl);
 
   container.registerSingleton(IdentityTokens.GetCurrentUserUseCase, GetCurrentUserUseCaseImpl);
+
+  container.registerSingleton(IdentityTokens.RefreshTokenUseCase, RefreshTokenUseCaseImpl);
 
   container.registerSingleton(IdentityTokens.AuthorizationService, AuthorizationService);
 };

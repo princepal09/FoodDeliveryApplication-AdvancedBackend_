@@ -7,6 +7,7 @@ import { loginUserSchema } from '../../validators/login-user.validator.js';
 import { LoginUserController } from '../controllers/login-user.controller.js';
 import { AuthenticationMiddleware } from '../../../../app/middleware/authentication.middleware.js';
 import { GetCurrentUserController } from '../controllers/get-current-user.controller.js';
+import { RefreshTokenController } from '../controllers/refresh-token..controller.js';
 
 const router = express.Router();
 
@@ -14,6 +15,7 @@ const registerUserController = container.resolve(RegisterUserController);
 const loginUserController = container.resolve(LoginUserController);
 const authenticationMiddleware = container.resolve(AuthenticationMiddleware);
 const getCurrentUserController = container.resolve(GetCurrentUserController);
+const refreshTokenController = container.resolve(RefreshTokenController);
 
 router.post(
   '/register',
@@ -34,5 +36,7 @@ router.get(
   authenticationMiddleware.authenticate,
   getCurrentUserController.handle.bind(getCurrentUserController),
 );
+
+router.post('/refresh', refreshTokenController.handle.bind(refreshTokenController));
 
 export default router;

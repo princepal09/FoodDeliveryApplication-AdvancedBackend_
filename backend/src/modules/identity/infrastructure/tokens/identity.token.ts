@@ -17,5 +17,7 @@ export const IdentityTokens = {
 
   LoginUserUseCase: Symbol.for('Identity.LoginUserUseCase'),
 
+  RefreshTokenUseCase: Symbol.for('Identity.RefreshTokenUseCase'),
+
   GetCurrentUserUseCase: Symbol.for('Identity.GetCurrentUserUseCase'),
 } as const;

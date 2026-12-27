@@ -6,12 +6,14 @@ export class RefreshSessionMapper {
   public static toDomain(prismRefreshSession: PrismaRefreshSession): RefreshSession {
     return RefreshSession.reconstitue(prismRefreshSession.id, {
       userId: prismRefreshSession.userId,
+      familyId: prismRefreshSession.familyId,
       tokenHash: prismRefreshSession.tokenHash,
       expiresAt: prismRefreshSession.expiresAt,
       ipAddress: prismRefreshSession.ipAddress,
       userAgent: prismRefreshSession.userAgent,
       lastUsedAt: prismRefreshSession.lastUsedAt,
       revokedAt: prismRefreshSession.revokedAt,
+      replacedBySessionId: prismRefreshSession.replaceBySessionId,
       createdAt: prismRefreshSession.createdAt,
       updatedAt: prismRefreshSession.updatedAt,
     });
@@ -23,12 +25,14 @@ export class RefreshSessionMapper {
     return {
       id: session.getId(),
       userId: session.getUserId(),
+      familyId: session.getFamilyId(),
       tokenHash: session.getTokenHash(),
       expiresAt: session.getExpiresAt(),
       ipAddress: session.getIpAddress(),
       userAgent: session.getUserAgent(),
       lastUsedAt: session.getLastUsedAt(),
       revokedAt: session.getRevokedAt(),
+      replacedBySessionId: session.getReplacedBySessionId(),
       createdAt: session.getCreatedAt(),
       updatedAt: session.getUpdatedAt(),
     };
@@ -36,11 +40,13 @@ export class RefreshSessionMapper {
 
   public static toUpdatePersistance(session: RefreshSession) {
     return {
+      tokenHash: session.getTokenHash(),
       expiresAt: session.getExpiresAt(),
       ipAddress: session.getIpAddress(),
       userAgent: session.getUserAgent(),
       lastUsedAt: session.getLastUsedAt(),
       revokedAt: session.getRevokedAt(),
+      replacedBySessionId: session.getReplacedBySessionId(),
       updatedAt: session.getUpdatedAt(),
     };
   }
