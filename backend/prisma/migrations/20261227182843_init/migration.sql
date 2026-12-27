@@ -22,12 +22,14 @@ CREATE TABLE "users" (
 CREATE TABLE "refresh_sessions" (
     "id" UUID NOT NULL,
     "user_id" UUID NOT NULL,
+    "family_id" UUID NOT NULL,
     "token_hash" TEXT NOT NULL,
     "expires_at" TIMESTAMP(3) NOT NULL,
     "ip_address" TEXT,
     "user_agent" TEXT,
     "last_used_at" TIMESTAMP(3),
     "revoked_at" TIMESTAMP(3),
+    "replaced_by_session_id" UUID,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
 
@@ -67,7 +69,13 @@ CREATE UNIQUE INDEX "users_email_key" ON "users"("email");
 CREATE UNIQUE INDEX "refresh_sessions_token_hash_key" ON "refresh_sessions"("token_hash");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "refresh_sessions_replaced_by_session_id_key" ON "refresh_sessions"("replaced_by_session_id");
+
+-- CreateIndex
 CREATE INDEX "refresh_sessions_user_id_idx" ON "refresh_sessions"("user_id");
+
+-- CreateIndex
+CREATE INDEX "refresh_sessions_family_id_idx" ON "refresh_sessions"("family_id");
 
 -- CreateIndex
 CREATE INDEX "refresh_sessions_expires_at_idx" ON "refresh_sessions"("expires_at");
