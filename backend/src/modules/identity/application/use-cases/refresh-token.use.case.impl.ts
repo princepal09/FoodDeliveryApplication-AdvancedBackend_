@@ -114,18 +114,18 @@ export class RefreshTokenUseCaseImpl implements RefreshTokenUseCase {
     );
 
     const rotated = await this.transaction.execute(async ({ refreshSessionRepository }) => {
-      const claimed = await this.refreshSessionRepo.rotate(
+      const claimed = await refreshSessionRepository.rotate(
         session.getId(),
         replacementSessionId,
         new Date(),
       );
 
       if (!claimed) {
-        await this.refreshSessionRepo.revokeFamily(session.getFamilyId(), new Date());
+        await refreshSessionRepository.revokeFamily(session.getFamilyId(), new Date());
         return false;
       }
 
-      await this.refreshSessionRepo.create(replacementSession);
+      await refreshSessionRepository.create(replacementSession);
       return true;
     });
 

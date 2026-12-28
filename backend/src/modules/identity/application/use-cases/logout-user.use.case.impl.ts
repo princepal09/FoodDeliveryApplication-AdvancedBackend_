@@ -5,6 +5,7 @@ import type { IRefreshSessionRepository } from '../../domain/repositories/refres
 import { LogoutUserInput } from '../dto/logout-user.dto.js';
 import { LogoutUserResult } from '../dto/logout-user.result.dto.js';
 import type { ITokenHasher } from '../../domain/services/token-hasher.js';
+import { RefreshSessionNotFound } from '../../domain/errors/refresh-session-not-found.error.js';
 
 @injectable()
 export class LogoutUserUseCaseImpl implements LogoutUserUseCase {
@@ -22,6 +23,11 @@ export class LogoutUserUseCaseImpl implements LogoutUserUseCase {
 
     await this.refreshSessionRepo.revokeByTokenHash(tokenHash, new Date());
 
+    const refreshSession = await this.refreshSessionRepo.findByTokenHash(tokenHash);
+
+    if (!refreshSession) {
+      throw new RefreshSessionNotFound()
+    }
     return {
       success: true,
     };
