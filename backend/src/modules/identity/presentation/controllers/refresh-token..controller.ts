@@ -4,7 +4,7 @@ import { catchAsync } from '../../../../shared/utils/CatchAsync.js';
 import { Request, Response } from 'express';
 import { sendResponse } from '../../../../shared/utils/AppResponse.js';
 import type { RefreshTokenUseCase } from '../../application/use-cases/refresh-token.use.case.js';
-import { setRefreshSessionCookie } from '../../../../shared/utils/Cookie.js';
+import { clearCookies, setRefreshSessionCookie } from '../../../../shared/utils/Cookie.js';
 import { AppError } from '../../../../shared/errors/AppError.js';
 
 @injectable()
@@ -18,6 +18,7 @@ export class RefreshTokenController {
     const refreshToken = req.cookies?.refreshToken;
 
     if (!refreshToken) {
+      clearCookies(res, 'refreshToken');
       throw new AppError('Refresh Token not found', 404, 'REFRESH_TOKEN_NOT_FOUND');
     }
 
