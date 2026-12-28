@@ -13,6 +13,7 @@ import { LoginUserUseCaseImpl } from '../../../modules/identity/application/use-
 import { GetCurrentUserUseCaseImpl } from '../../../modules/identity/application/use-cases/get-current-user.use.case.impl.js';
 import { AuthorizationService } from '../../../modules/identity/domain/authorization/authorization.service.js';
 import { RefreshTokenUseCaseImpl } from '../../../modules/identity/application/use-cases/refresh-token.use.case.impl.js';
+import { LogoutUserUseCaseImpl } from '../../../modules/identity/application/use-cases/logout-user.use.case.impl.js';
 
 export const registerIdentity = (): void => {
   container.register(IdentityTokens.UserRepository, {
@@ -44,4 +45,6 @@ export const registerIdentity = (): void => {
   container.registerSingleton(IdentityTokens.RefreshTokenUseCase, RefreshTokenUseCaseImpl);
 
   container.registerSingleton(IdentityTokens.AuthorizationService, AuthorizationService);
+  
+  container.registerSingleton(IdentityTokens.LogoutUserUseCase, LogoutUserUseCaseImpl);
 };

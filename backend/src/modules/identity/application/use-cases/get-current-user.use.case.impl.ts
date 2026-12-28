@@ -1,5 +1,5 @@
 import { inject, injectable } from 'tsyringe';
-import { getCurrentUserResult } from '../dto/get-current-users.result.dto.js';
+import { getCurrentUserResult } from '../dto/get-current-user.result.dto.js';
 import type { GetCurrentUserUseCase } from './get-current-user.use.case.js';
 import { IdentityTokens } from '../../infrastructure/tokens/identity.token.js';
 import type { IUserRepository } from '../../domain/repositories/user.repository.js';
