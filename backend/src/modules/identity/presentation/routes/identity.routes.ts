@@ -9,6 +9,8 @@ import { AuthenticationMiddleware } from '../../../../app/middleware/authenticat
 import { GetCurrentUserController } from '../controllers/get-current-user.controller.js';
 import { RefreshTokenController } from '../controllers/refresh-token..controller.js';
 import { LogoutController } from '../controllers/logout-user.controller.js';
+import { ChangePasswordController } from '../controllers/change-password.controller.js';
+import { changePasswordSchema } from '../../validators/chaange-password.validator.js';
 
 const router = express.Router();
 
@@ -18,6 +20,7 @@ const authenticationMiddleware = container.resolve(AuthenticationMiddleware);
 const getCurrentUserController = container.resolve(GetCurrentUserController);
 const refreshTokenController = container.resolve(RefreshTokenController);
 const logoutController = container.resolve(LogoutController);
+const changePasswordController = container.resolve(ChangePasswordController);
 
 router.post(
   '/register',
@@ -45,6 +48,15 @@ router.post(
   '/logout',
   authenticationMiddleware.authenticate,
   logoutController.handle.bind(logoutController),
+);
+
+router.patch(
+  '/change-password',
+  authenticationMiddleware.authenticate,
+  validate({
+    body: changePasswordSchema
+  }),
+  changePasswordController.handle.bind(changePasswordController),
 );
 
 export default router;
