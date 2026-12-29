@@ -3,21 +3,24 @@ import { IdentityTokens } from '../../infrastructure/tokens/identity.token.js';
 import { Request, Response } from 'express';
 import { catchAsync } from '../../../../shared/utils/CatchAsync.js';
 import { sendResponse } from '../../../../shared/utils/AppResponse.js';
-import type { LogoutUserUseCase } from '../../application/use-cases/logout-user.use.case.js';
-import { AppError } from '../../../../shared/errors/AppError.js';
-import { clearCookies } from '../../../../shared/utils/Cookie.js';
+import type { ChangePasswordUseCase } from '../../application/use-cases/change-password.use.case..js';
 
 @injectable()
 export class ChangePasswordController {
   constructor(
-    @inject(IdentityTokens.LogoutUserUseCase)
-    private readonly logoutUserUseCase: LogoutUserUseCase,
+    @inject(IdentityTokens.ChangePasswordUseCase)
+    private readonly changePasswordUseCase: ChangePasswordUseCase,
   ) {}
 
   handle = catchAsync(async (req: Request, res: Response) => {
+    const userId = req.user?.id as string;
+    const { currentPassword, newPassword } = req.body;
 
-    
-    clearCookies(res, 'refreshToken');
+    await this.changePasswordUseCase.execute({
+      userId,
+      currentPassword,
+      newPassword,
+    });
     sendResponse(res, 200, {
       success: true,
       message: 'Password Changed Successfully',

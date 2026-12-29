@@ -9,6 +9,7 @@ export interface IRefreshSessionRepository {
   udpate(refreshSession: RefreshSession): Promise<RefreshSession>;
   revoke(id: string, revokedAt: Date): Promise<void>;
   revokeFamily(familyId: string, revokedAt: Date): Promise<void>;
+  revokeAllByUserId(userId: string, revokedAt: Date):Promise<void>
   revokeByTokenHash(tokenHash: string, revokedAt: Date): Promise<void>;
   rotate(sessionId: string, replacementId: string, usedAt: Date): Promise<boolean>;
 }

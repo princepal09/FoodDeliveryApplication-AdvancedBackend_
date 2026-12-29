@@ -157,4 +157,18 @@ export class RefreshSessionRepository implements IRefreshSessionRepository {
     });
     return result.count === 1;
   }
+
+  async revokeAllByUserId(userId: string, revokedAt: Date): Promise<void> {
+    await this.prisma.refreshSession.updateMany({
+      where: {
+        userId,
+        revokedAt: null
+      },
+      data: {
+        revokedAt
+      }
+    })
+  }
+
+  
 }
