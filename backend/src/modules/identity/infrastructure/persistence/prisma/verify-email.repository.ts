@@ -45,7 +45,7 @@ export class VerifyEmailRepository implements IVerifyEmailRepository {
         id,
         verifiedAt: null,
         expiresAt: {
-          lt: verifiedAt,
+          gt: verifiedAt,
         },
       },
       data: {

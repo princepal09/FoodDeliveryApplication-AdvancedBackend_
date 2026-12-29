@@ -62,7 +62,7 @@ router.patch(
   changePasswordController.handle.bind(changePasswordController),
 );
 
-router.patch(
+router.get(
   '/verify-email/:token',
   authenticationMiddleware.authenticate,
   validate({

@@ -43,7 +43,7 @@ export class VerifyEmailUseCaseImpl implements VerifyEmailUseCase {
 
     const now = new Date();
 
-    if (verifyEmail.getExpiresAt() > now) {
+    if (verifyEmail.getExpiresAt() <= now) {
       throw new AuthenticationError('Verification token has expired');
     }
 
