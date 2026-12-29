@@ -40,7 +40,7 @@ export class ChangePasswordUseCaseImpl implements ChangePasswordUseCase {
 
     user.changePassword(newPasswordHash); 
 
-    await this.userRepo.udpate(user);
+    await this.userRepo.update(user);
 
     await this.refreshSessionRepo.revokeAllByUserId(input.userId, new Date());
   }
