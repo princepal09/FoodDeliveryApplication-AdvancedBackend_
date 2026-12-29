@@ -15,6 +15,7 @@ import { RequestContextService } from '../../observability/request-context/reque
 import { RequestContextMiddleware } from '../../observability/request-context/request-context.middleware.js';
 import { ErrorHandlerMiddleware } from '../../../app/middleware/error-handle.middleware.js';
 import { env } from '../../../app/config/env.config.js';
+import { SmtpService } from '../../email/smtp.email.service.js';
 
 export const registerInfrastructure = (): void => {
   container.registerInstance(InfrastructureTokens.Configuration, env);
@@ -53,4 +54,8 @@ export const registerInfrastructure = (): void => {
   container.registerSingleton(RequestContextMiddleware, RequestContextMiddleware);
 
   container.registerSingleton(ErrorHandlerMiddleware);
+
+  container.register(InfrastructureTokens.EmailService, {
+    useClass: SmtpService
+  })
 };

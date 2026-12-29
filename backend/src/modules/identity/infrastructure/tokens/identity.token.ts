@@ -1,5 +1,8 @@
+
 export const IdentityTokens = {
   UserRepository: Symbol.for('Identity.UserRepository'),
+  
+  VerifyEmailRepository: Symbol.for('Identity.VerifyEmailRepository'),
 
   RefreshSessionRepository: Symbol.for('Identity.RefreshSessionRepository'),
 
@@ -24,4 +27,6 @@ export const IdentityTokens = {
   LogoutUserUseCase: Symbol.for('Identity.LogoutUserUseCase'),
 
   ChangePasswordUseCase: Symbol.for('Identity.ChangePasswordUseCase'),
+
+  VerifyEmailUseCase: Symbol.for('Identity.VerifyEmailUseCase'),
 } as const;

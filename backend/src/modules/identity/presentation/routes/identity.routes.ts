@@ -11,6 +11,8 @@ import { RefreshTokenController } from '../controllers/refresh-token..controller
 import { LogoutController } from '../controllers/logout-user.controller.js';
 import { ChangePasswordController } from '../controllers/change-password.controller.js';
 import { changePasswordSchema } from '../../validators/chaange-password.validator.js';
+import { verifyEmailSchema } from '../../validators/verify-email.validator.js';
+import { VerifyEmailController } from '../controllers/verify-email.controller.js';
 
 const router = express.Router();
 
@@ -21,6 +23,7 @@ const getCurrentUserController = container.resolve(GetCurrentUserController);
 const refreshTokenController = container.resolve(RefreshTokenController);
 const logoutController = container.resolve(LogoutController);
 const changePasswordController = container.resolve(ChangePasswordController);
+const verifyPasswordController = container.resolve(VerifyEmailController);
 
 router.post(
   '/register',
@@ -54,9 +57,18 @@ router.patch(
   '/change-password',
   authenticationMiddleware.authenticate,
   validate({
-    body: changePasswordSchema
+    body: changePasswordSchema,
   }),
   changePasswordController.handle.bind(changePasswordController),
+);
+
+router.patch(
+  '/verify-email/:token',
+  authenticationMiddleware.authenticate,
+  validate({
+    params: verifyEmailSchema,
+  }),
+  verifyPasswordController.handle.bind(verifyPasswordController),
 );
 
 export default router;

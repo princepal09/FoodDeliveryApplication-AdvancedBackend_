@@ -6,5 +6,5 @@ export interface IUserRepository {
   findById(id: string): Promise<User | null>;
   findByEmail(email: Email): Promise<User | null>;
   existsByEmail(email: Email): Promise<boolean>;
-  udpate(user: User): Promise<User>;
+  update(user: User): Promise<User>;
 }

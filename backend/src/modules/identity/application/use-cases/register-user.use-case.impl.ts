@@ -11,12 +11,20 @@ import { env } from '../../../../app/config/env.config.js';
 import { IdentityTransaction } from '../../infrastructure/persistence/prisma/identity.transaction.js';
 import { EmailAlreadyRegisteredError } from '../../domain/errors/email-alredy-register.error.js';
 import { RefreshSession } from '../../domain/entities/refresh-session.entity.js';
+import crypto from 'node:crypto';
+import { VerifyEmail } from '../../domain/entities/verify-email.entity.js';
+import type { IVerifyEmailRepository } from '../../domain/repositories/verify-email.repository.js';
+import { InfrastructureTokens } from '../../../../infrastructure/container/index.js';
+import type { EmailService } from '../../../../infrastructure/email/email.service.js';
 
 @injectable()
 export class RegisterUserUseCaseImpl implements RegisterUserUseCase {
   constructor(
     @inject(IdentityTokens.PasswordHasher)
     private readonly passwordHasher: IPasswordHasher,
+
+    @inject(IdentityTokens.VerifyEmailRepository)
+    private readonly verifyEmailRepo: IVerifyEmailRepository,
 
     @inject(IdentityTokens.JwtService)
     private readonly jwtService: IJwtService,
@@ -26,6 +34,9 @@ export class RegisterUserUseCaseImpl implements RegisterUserUseCase {
 
     @inject(IdentityTokens.Transaction)
     private readonly transaction: IdentityTransaction,
+
+    @inject(InfrastructureTokens.EmailService)
+    private readonly emailService: EmailService,
   ) {}
 
   async execute(input: RegisterUserInput): Promise<RegisterUserResult> {
@@ -93,6 +104,23 @@ export class RegisterUserUseCaseImpl implements RegisterUserUseCase {
         return createdUser;
       },
     );
+
+    const rawEmailVerificationToken = crypto.randomBytes(32).toString('hex');
+    const emailVerificationTokenHash = this.tokenHasher.hash(rawEmailVerificationToken);
+    const verifyEmailTokenExpiresAt = new Date(Date.now() + 15 * 60 * 1000);
+
+    const verifyEmail = VerifyEmail.create({
+      userId: newUser.getId(),
+      tokenHash: emailVerificationTokenHash,
+      expiresAt: verifyEmailTokenExpiresAt,
+    });
+
+    await this.verifyEmailRepo.create(verifyEmail);
+
+    const verificationUrl = `${env.FRONTEND_URL}/verify-email/${rawEmailVerificationToken}`;
+
+    // here we will implement background jobs later
+    await this.emailService.sendVerificationEmail(newUser.getEmail().getValue(), verificationUrl);
 
     return {
       user: {

@@ -20,4 +20,6 @@ export const InfrastructureTokens = {
   PinoLogger: Symbol.for('InfrastructureTokens.PinoLogger'),
 
   ApiService: Symbol.for('Infrastructure.ApiService'),
+
+  EmailService: Symbol.for('Infrastructure.EmailService')
 } as const;

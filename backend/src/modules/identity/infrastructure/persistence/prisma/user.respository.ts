@@ -55,7 +55,7 @@ export class UserRepository implements IUserRepository {
     return true;
   }
 
-  async udpate(user: User): Promise<User> {
+  async update(user: User): Promise<User> {
     const data = UserMapper.toPersistance(user);
 
     const updatedUser = await this.prisma.user.update({
