@@ -13,6 +13,8 @@ import { ChangePasswordController } from '../controllers/change-password.control
 import { changePasswordSchema } from '../../validators/chaange-password.validator.js';
 import { verifyEmailSchema } from '../../validators/verify-email.validator.js';
 import { VerifyEmailController } from '../controllers/verify-email.controller.js';
+import { forgotPasswordSchema } from '../../validators/forgot-password.validator.js';
+import { ForgotPasswordController } from '../controllers/forgot-password.controller.js';
 
 const router = express.Router();
 
@@ -24,6 +26,7 @@ const refreshTokenController = container.resolve(RefreshTokenController);
 const logoutController = container.resolve(LogoutController);
 const changePasswordController = container.resolve(ChangePasswordController);
 const verifyPasswordController = container.resolve(VerifyEmailController);
+const forgotPasswordController = container.resolve(ForgotPasswordController);
 
 router.post(
   '/register',
@@ -69,6 +72,14 @@ router.get(
     params: verifyEmailSchema,
   }),
   verifyPasswordController.handle.bind(verifyPasswordController),
+);
+
+router.post(
+  '/forgot-password',
+  validate({
+    body: forgotPasswordSchema,
+  }),
+  forgotPasswordController.handle.bind(forgotPasswordSchema),
 );
 
 export default router;
