@@ -13,9 +13,9 @@ export class ResetPasswordEntity {
   private readonly userId: string;
   private readonly tokenHash: string;
   private readonly expiresAt: Date;
-  private readonly usedAt: Date | null;
+  private usedAt: Date | null;
   private readonly createdAt: Date;
-  private readonly updatedAt: Date;
+  private updatedAt: Date;
 
   constructor(params: ResetPasswordProps) {
     ((this.id = params.id),
@@ -40,7 +40,7 @@ export class ResetPasswordEntity {
       updatedAt: now,
     });
   }
-  
+
   public getId(): string {
     return this.id;
   }
@@ -68,5 +68,18 @@ export class ResetPasswordEntity {
   public getUpdatedAt(): Date {
     return this.updatedAt;
   }
-  
+
+  public updateUsedAt(usedAt: Date): void {
+    this.usedAt = usedAt;
+
+    this.touch();
+  }
+
+  private touch(): void {
+    this.updatedAt = new Date();
+  }
+
+  public static rehydrate(params: ResetPasswordProps) {
+    return new ResetPasswordEntity(params);
+  }
 }
