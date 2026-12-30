@@ -1,3 +1,5 @@
 export interface EmailService{
-  sendVerificationEmail(email: string, verificationUrl: string):Promise<boolean>
+  sendVerificationEmail(email: string, verificationUrl: string): Promise<boolean>
+
+  sendResetPasswordEmail(email:string, resetPasswordUrl:string): Promise<void>
 }

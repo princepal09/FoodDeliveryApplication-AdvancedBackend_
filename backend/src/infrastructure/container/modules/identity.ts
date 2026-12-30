@@ -17,6 +17,8 @@ import { LogoutUserUseCaseImpl } from '../../../modules/identity/application/use
 import { ChangePasswordUseCaseImpl } from '../../../modules/identity/application/use-cases/change-password.use.case.impl.js';
 import { VerifyEmailUseCaseImpl } from '../../../modules/identity/application/use-cases/verify-email.use.case.impl.js';
 import { VerifyEmailRepository } from '../../../modules/identity/infrastructure/persistence/prisma/verify-email.repository.js';
+import { PasswordResetRepository } from '../../../modules/identity/infrastructure/persistence/prisma/reset-password.repository.js';
+import { ForgotPasswordUseCaseImpl } from '../../../modules/identity/application/use-cases/forgot-password.use.case.impl.js';
 
 export const registerIdentity = (): void => {
   container.register(IdentityTokens.UserRepository, {
@@ -29,6 +31,10 @@ export const registerIdentity = (): void => {
   
   container.register(IdentityTokens.VerifyEmailRepository, {
     useClass: VerifyEmailRepository,
+  });
+  
+  container.register(IdentityTokens.PasswordResetRepository, {
+    useClass: PasswordResetRepository,
   });
 
   container.registerSingleton(IdentityTokens.PasswordHasher, BcryptPasswordHasher);
@@ -58,4 +64,6 @@ export const registerIdentity = (): void => {
   container.registerSingleton(IdentityTokens.ChangePasswordUseCase, ChangePasswordUseCaseImpl);
   
   container.registerSingleton(IdentityTokens.VerifyEmailUseCase, VerifyEmailUseCaseImpl);
+  
+  container.registerSingleton(IdentityTokens.ForgotPasswordUseCase, ForgotPasswordUseCaseImpl);
 };
