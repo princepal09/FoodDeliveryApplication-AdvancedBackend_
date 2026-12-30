@@ -38,8 +38,9 @@ export class ForgotPasswordUseCaseImpl implements ForgotPasswordUseCase {
 
     const rawResetPasswordToken = crypto.randomBytes(32).toString('hex');
     const hashedResetPasswordToken = this.tokenHasher.hash(rawResetPasswordToken);
-    const resetPasswordTokenExpiry = new Date(Date.now() + env.RESET_PASSWORD_TOKEN_EXPIRY);
-
+    const resetPasswordTokenExpiry = new Date(
+      Date.now() + env.RESET_PASSWORD_TOKEN_EXPIRY * 60 * 1000,
+    );
     const resetPassword = ResetPasswordEntity.create({
       userId: user.getId(),
       tokenHash: hashedResetPasswordToken,

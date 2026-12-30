@@ -19,6 +19,7 @@ import { VerifyEmailUseCaseImpl } from '../../../modules/identity/application/us
 import { VerifyEmailRepository } from '../../../modules/identity/infrastructure/persistence/prisma/verify-email.repository.js';
 import { PasswordResetRepository } from '../../../modules/identity/infrastructure/persistence/prisma/reset-password.repository.js';
 import { ForgotPasswordUseCaseImpl } from '../../../modules/identity/application/use-cases/forgot-password.use.case.impl.js';
+import { ResetPasswordUseCaseImpl } from '../../../modules/identity/application/use-cases/reset-password.use.case.impl.js';
 
 export const registerIdentity = (): void => {
   container.register(IdentityTokens.UserRepository, {
@@ -66,4 +67,6 @@ export const registerIdentity = (): void => {
   container.registerSingleton(IdentityTokens.VerifyEmailUseCase, VerifyEmailUseCaseImpl);
   
   container.registerSingleton(IdentityTokens.ForgotPasswordUseCase, ForgotPasswordUseCaseImpl);
+  
+  container.registerSingleton(IdentityTokens.ResetPasswordUseCase, ResetPasswordUseCaseImpl);
 };

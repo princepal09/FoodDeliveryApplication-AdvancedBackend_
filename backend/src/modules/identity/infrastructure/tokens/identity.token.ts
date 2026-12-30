@@ -33,4 +33,6 @@ export const IdentityTokens = {
   VerifyEmailUseCase: Symbol.for('Identity.VerifyEmailUseCase'),
   
   ForgotPasswordUseCase: Symbol.for('Identity.ForgotPasswordUseCase'),
+  
+  ResetPasswordUseCase: Symbol.for('Identity.ResetPasswordUseCase'),
 } as const;

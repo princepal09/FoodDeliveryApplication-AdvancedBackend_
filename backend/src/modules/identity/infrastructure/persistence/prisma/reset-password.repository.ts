@@ -24,4 +24,15 @@ export class PasswordResetRepository implements IPassswordResetRepository {
 
     return PasswordResetMapper.toDomain(createdPassword);
   }
+
+  async findByTokenHash(tokenHash: string): Promise<ResetPasswordEntity | null> {
+    const resetPassword = await this.prisma.passwordReset.findUnique({
+      where: {
+        tokenHash
+      }
+    })
+
+    if (!resetPassword) return null;
+    return PasswordResetMapper.toDomain(resetPassword);
+  }
 }
