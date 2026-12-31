@@ -17,6 +17,7 @@ import { ErrorHandlerMiddleware } from '../../../app/middleware/error-handle.mid
 import { env } from '../../../app/config/env.config.js';
 import { SmtpService } from '../../email/smtp.email.service.js';
 import { EmailJobProcessor } from '../../queue/jobs/email.job.processor.js';
+import { RateLimitService } from '../../security/rate-limit.service.js';
 
 export const registerInfrastructure = (): void => {
   container.registerInstance(InfrastructureTokens.Configuration, env);
@@ -53,6 +54,8 @@ export const registerInfrastructure = (): void => {
   container.registerSingleton(InfrastructureTokens.RequestContextService, RequestContextService);
 
   container.registerSingleton(RequestContextMiddleware, RequestContextMiddleware);
+
+  container.registerSingleton(InfrastructureTokens.RateLimitService, RateLimitService)
 
   container.registerSingleton(ErrorHandlerMiddleware);
 

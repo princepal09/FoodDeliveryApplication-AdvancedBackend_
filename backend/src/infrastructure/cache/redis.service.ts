@@ -9,19 +9,25 @@ export class RedisService {
     @inject(InfrastructureTokens.RedisClient) private readonly redis: Redis,
     @inject(InfrastructureTokens.Logger) private readonly logger: ILogger,
   ) {}
-  connectRedis = async () => {
+  connectRedis = async (): Promise<void> => {
     try {
       this.logger.info('Connecting to redis...');
 
-      await this.redis.connect();
+      // Connect explicitly only if the lazy client hasn't started.
+      if (this.redis.status === 'wait') {
+        await this.redis.connect();
+      }
+
+      // Confirm Redis responds, including when connection
+      // was already started by another component.
+      await this.redis.ping();
 
       this.logger.info('Connected to redis successfully');
-    } catch (error: any) {
+    } catch (error: unknown) {
       this.logger.fatal('Failed to connect to Redis', error);
       throw error;
     }
   };
-
   disconnectRedis = async (): Promise<void> => {
     try {
       this.logger.info('Disconnecting from redis...');

@@ -13,20 +13,28 @@ export const envSchema = z.object({
   APP_NAME: z.string(),
   TRUST_PROXY: z.coerce.string(),
   REQUEST_TIMEOUT: z.string(),
+  
   GLOBAL_RATE_LIMIT_WINDOW: z.coerce.number(),
   GLOBAL_RATE_LIMIT_MAX: z.coerce.number(),
+  
   LOGIN_USER_RATE_LIMIT_WINDOW: z.coerce.number(),
   LOGIN_USER_RATE_LIMIT_MAX: z.coerce.number(),
+  
   REGISTER_USER_RATE_LIMIT_WINDOW: z.coerce.number(),
   REGISTER_USER_RATE_LIMIT_MAX: z.coerce.number(),
+  
   FORGOT_PASSWORD_RATE_LIMIT_WINDOW: z.coerce.number(),
   FORGOT_PASSWORD_RATE_LIMIT_MAX: z.coerce.number(),
+  
   RESET_PASSWORD_RATE_LIMIT_WINDOW: z.coerce.number(),
   RESET_PASSWORD_RATE_LIMIT_MAX: z.coerce.number(),
+  
   REFRESH_TOKEN_RATE_LIMIT_WINDOW: z.coerce.number(),
   REFRESH_TOKEN_RATE_LIMIT_MAX: z.coerce.number(),
+  
   VERIFY_EMAIL_RATE_LIMIT_WINDOW: z.coerce.number(),
   VERIFY_EMAIL_RATE_LIMIT_MAX: z.coerce.number(),
+  
   SALT_ROUNDS: z.coerce.number(),
   JWT_ACCESS_SECRET: z.string(),
   JWT_REFRESH_SECRET: z.string(),

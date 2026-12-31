@@ -15,8 +15,12 @@ import { verifyEmailSchema } from '../../validators/verify-email.validator.js';
 import { VerifyEmailController } from '../controllers/verify-email.controller.js';
 import { forgotPasswordSchema } from '../../validators/forgot-password.validator.js';
 import { ForgotPasswordController } from '../controllers/forgot-password.controller.js';
-import { resetPasswordBodySchema, resetPasswordParamsSchema } from '../../validators/reset-password.validator.js';
+import {
+  resetPasswordBodySchema,
+  resetPasswordParamsSchema,
+} from '../../validators/reset-password.validator.js';
 import { ResetPasswordController } from '../controllers/reset-password.controller.js';
+import { IdentityRateLimitMiddleware } from '../middleware/identity-rate-limit.middleware.js';
 
 const router = express.Router();
 
@@ -30,9 +34,11 @@ const changePasswordController = container.resolve(ChangePasswordController);
 const verifyPasswordController = container.resolve(VerifyEmailController);
 const forgotPasswordController = container.resolve(ForgotPasswordController);
 const resetPasswordController = container.resolve(ResetPasswordController);
+const identityRateLimitMiddleware = container.resolve(IdentityRateLimitMiddleware);
 
 router.post(
   '/register',
+  identityRateLimitMiddleware.register,
   validate({
     body: registerUserSchema,
   }),
@@ -41,6 +47,7 @@ router.post(
 
 router.post(
   '/login',
+  identityRateLimitMiddleware.login,
   validate({ body: loginUserSchema }),
   loginUserController.handle.bind(loginUserController),
 );
@@ -51,7 +58,11 @@ router.get(
   getCurrentUserController.handle.bind(getCurrentUserController),
 );
 
-router.post('/refresh', refreshTokenController.handle.bind(refreshTokenController));
+router.post(
+  '/refresh',
+  identityRateLimitMiddleware.refreshToken,
+  refreshTokenController.handle.bind(refreshTokenController),
+);
 
 router.post(
   '/logout',
@@ -70,6 +81,7 @@ router.patch(
 
 router.get(
   '/verify-email/:token',
+  identityRateLimitMiddleware.verifyEmail,
   authenticationMiddleware.authenticate,
   validate({
     params: verifyEmailSchema,
@@ -79,6 +91,7 @@ router.get(
 
 router.post(
   '/forgot-password',
+  identityRateLimitMiddleware.forgotPassword,
   validate({
     body: forgotPasswordSchema,
   }),
@@ -87,11 +100,12 @@ router.post(
 
 router.put(
   '/reset-password/:token',
+  identityRateLimitMiddleware.resetPassword,
   validate({
     params: resetPasswordParamsSchema,
     body: resetPasswordBodySchema,
   }),
-  resetPasswordController.handle.bind(resetPasswordController)
+  resetPasswordController.handle.bind(resetPasswordController),
 );
 
 export default router;

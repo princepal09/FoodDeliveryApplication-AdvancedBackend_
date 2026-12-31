@@ -3,7 +3,7 @@ import { helmetMiddleware } from './helmet.js';
 import { bodyParserMiddleware } from './body-parser.js';
 import { cookieParserMiddleware } from './cookies.js';
 import { corsMiddleware } from './cors.js';
-import { globalRateLimiter } from './rate-limter.js';
+import { globalRateLimiter } from './rate-limt.js';
 // import { timeoutMiddleware } from './timeout.js';
 
 export const registerSecurity = (app: Express) => {

@@ -23,5 +23,7 @@ export const InfrastructureTokens = {
 
   ApiService: Symbol.for('Infrastructure.ApiService'),
 
-  EmailService: Symbol.for('Infrastructure.EmailService')
+  EmailService: Symbol.for('Infrastructure.EmailService'),
+
+  RateLimitService: Symbol.for('Infrastructure.RateLimitService'),
 } as const;
