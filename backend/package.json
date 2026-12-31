@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "tsx watch src/main.ts",
     "worker:dev": "tsx watch src/workers/email-worker.main.ts",
-    "worker:start": "node watch dist/workers/email-worker.main.ts",
+    "worker:start": "node watch dist/src/workers/email-worker.main.ts",
     "build": "tsc",
     "start": "node dist/src/main.js",
     "test": "vitest run",

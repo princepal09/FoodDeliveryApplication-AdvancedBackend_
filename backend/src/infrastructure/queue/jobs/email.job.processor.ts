@@ -20,7 +20,10 @@ export class EmailJobProcessor {
       case EmailJobName.SEND_VERIFICATION_EMAIL: {
         const data = job.data as SendVerificationEmailJob;
 
-        await this.emailService.sendVerificationEmail(data.email, data.verificationUrl);
+        const sent = await this.emailService.sendVerificationEmail(data.email, data.verificationUrl);
+        if (!sent) {
+          throw new Error('Failed to send verification email');
+        }
         return;
       }
 

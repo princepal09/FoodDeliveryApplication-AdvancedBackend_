@@ -35,6 +35,10 @@ export class ResetPasswordUseCaseImpl implements ResetPasswordUseCase {
       throw new AuthenticationError('Invalid token or token expired');
     }
 
+    if (resetPasswordEntity.getUpdatedAt()) {
+      throw new AuthenticationError('Invalid token or token expired');
+    }
+
     if (resetPasswordEntity.getExpiresAt() <= new Date()) {
       throw new AuthenticationError('Invalid token or token expired');
     }
@@ -50,6 +54,12 @@ export class ResetPasswordUseCaseImpl implements ResetPasswordUseCase {
     const newPasswordHash = await this.passwordHasher.hashPassword(password);
     user.changePassword(newPasswordHash);
 
+
+    const resetPasswordUpdatedAt = new Date()
+    resetPasswordEntity.updateUsedAt(resetPasswordUpdatedAt);
+
+    await this.passwordResetRepo.update(resetPasswordEntity)
+  
     await this.userRepo.update(user);
   }
 }

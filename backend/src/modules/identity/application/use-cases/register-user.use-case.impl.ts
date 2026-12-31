@@ -121,14 +121,12 @@ export class RegisterUserUseCaseImpl implements RegisterUserUseCase {
 
     const verificationUrl = `${env.FRONTEND_URL}/verify-email/${rawEmailVerificationToken}`;
 
-
-     // Email queue
+    // Email queue
     await this.emailJobQueue.enqueueVerificationEmail({
       userId: newUser.getId(),
       email: newUser.getEmail().getValue(),
       verificationUrl,
     });
-
     return {
       user: {
         id: newUser.getId(),

@@ -7,4 +7,5 @@ export interface IUserRepository {
   findByEmail(email: Email): Promise<User | null>;
   existsByEmail(email: Email): Promise<boolean>;
   update(user: User): Promise<User>;
+  
 }
