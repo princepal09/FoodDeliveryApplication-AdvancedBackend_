@@ -35,7 +35,7 @@ export class ResetPasswordUseCaseImpl implements ResetPasswordUseCase {
       throw new AuthenticationError('Invalid token or token expired');
     }
 
-    if (resetPasswordEntity.getUpdatedAt()) {
+    if (resetPasswordEntity.getUsedAt()) {
       throw new AuthenticationError('Invalid token or token expired');
     }
 
