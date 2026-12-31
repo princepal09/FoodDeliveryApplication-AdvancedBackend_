@@ -1,7 +1,7 @@
 import { container } from 'tsyringe';
 import { InfrastructureTokens } from '../tokens/infrastructure.tokens.js';
 import { prisma } from '../../database/prisma.js';
-import redis from '../../cache/redis.js';
+import redis from '../../../app/config/redis.js';
 import { RedisService } from '../../cache/redis.service.js';
 import { CacheService } from '../../cache/cache.service.js';
 import { DatabaseService } from '../../database/database.service.js';
@@ -16,6 +16,7 @@ import { RequestContextMiddleware } from '../../observability/request-context/re
 import { ErrorHandlerMiddleware } from '../../../app/middleware/error-handle.middleware.js';
 import { env } from '../../../app/config/env.config.js';
 import { SmtpService } from '../../email/smtp.email.service.js';
+import { EmailJobProcessor } from '../../queue/jobs/email.job.processor.js';
 
 export const registerInfrastructure = (): void => {
   container.registerInstance(InfrastructureTokens.Configuration, env);
@@ -57,5 +58,8 @@ export const registerInfrastructure = (): void => {
 
   container.register(InfrastructureTokens.EmailService, {
     useClass: SmtpService
+  })
+  container.register(InfrastructureTokens.EmailJobProcessor,{
+    useClass: EmailJobProcessor
   })
 };

@@ -20,6 +20,8 @@ export const IdentityTokens = {
 
   AuthorizationService: Symbol.for('Identity.AuthorizationService'),
 
+  EmailJobQueue: Symbol.for("Identity.EmailJobQueue"),
+
   LoginUserUseCase: Symbol.for('Identity.LoginUserUseCase'),
 
   RefreshTokenUseCase: Symbol.for('Identity.RefreshTokenUseCase'),

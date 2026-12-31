@@ -15,7 +15,9 @@ export const InfrastructureTokens = {
 
   HealthService: Symbol.for('Infrastructure.HealthService'),
 
-  RequestContextService: Symbol.for('Infrastructur.Infrastructure'),
+  RequestContextService: Symbol.for('Infrastructure.RequestContextService'),
+
+  EmailJobProcessor: Symbol.for('Infrastructure.EmailJobProcessor'),
 
   PinoLogger: Symbol.for('InfrastructureTokens.PinoLogger'),
 

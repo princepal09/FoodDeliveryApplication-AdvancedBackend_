@@ -11,8 +11,6 @@ services:
       - food-delivery-network
     restart: unless-stopped
 
-
-
   backend:
     container_name: food-delivery-backend
     image: food-delivery-backend:v1
@@ -22,7 +20,7 @@ services:
     env_file:
       - .env
     environment:
-      DATABASE_URL: 
+      DATABASE_URL:
     ports:
       - "4000:4000"
     networks:
@@ -31,6 +29,25 @@ services:
 
     depends_on:
       - redis-stack
+
+  email-worker:
+    container_name: food-delivery-email-worker
+    image: food-delivery-backend:v1
+
+    env_file:
+      - .env
+
+    command: ["node", "dist/src/workers/email-worker.main.js"]
+
+    networks:
+      - food-delivery-network
+    restart: unless-stopped
+
+    depends_on:
+      - redis-stack
+
+
+
 
 networks:
   food-delivery-network:

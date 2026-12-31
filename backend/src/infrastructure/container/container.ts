@@ -1,3 +1,1 @@
-import { registerDependencies } from './registrations.js';
-
-registerDependencies();
+export { container } from 'tsyringe';

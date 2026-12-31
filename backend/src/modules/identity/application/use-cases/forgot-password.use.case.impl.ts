@@ -10,8 +10,7 @@ import type { ITokenHasher } from '../../domain/services/token-hasher.js';
 import { env } from '../../../../app/config/env.config.js';
 import { ResetPasswordEntity } from '../../domain/entities/reset-password.entity.js';
 import type { IPassswordResetRepository } from '../../domain/repositories/reset-password.repository.js';
-import { InfrastructureTokens } from '../../../../infrastructure/container/index.js';
-import type { EmailService } from '../../../../infrastructure/email/email.service.js';
+import type { IEmailJobQueue } from '../services/email-job-queue.js';
 
 @injectable()
 export class ForgotPasswordUseCaseImpl implements ForgotPasswordUseCase {
@@ -25,8 +24,8 @@ export class ForgotPasswordUseCaseImpl implements ForgotPasswordUseCase {
     @inject(IdentityTokens.TokenHasher)
     private readonly tokenHasher: ITokenHasher,
 
-    @inject(InfrastructureTokens.EmailService)
-    private readonly emailService: EmailService,
+    @inject(IdentityTokens.EmailJobQueue)
+    private readonly emailJobQueue: IEmailJobQueue,
   ) {}
 
   async execute(input: ForgotPasswordInput): Promise<void> {
@@ -51,7 +50,13 @@ export class ForgotPasswordUseCaseImpl implements ForgotPasswordUseCase {
 
     const resetPasswordUrl = `${env.FRONTEND_URL}/reset-password/${rawResetPasswordToken}`;
 
-    // make this a background jobs later
-    await this.emailService.sendResetPasswordEmail(user.getEmail().getValue(), resetPasswordUrl);
+    // // make this a background jobs later
+    // await this.emailService.sendResetPasswordEmail(user.getEmail().getValue(), resetPasswordUrl);
+
+    await this.emailJobQueue.enqueueResetPasswordEmail({
+      userId: user.getId(),
+      email: user.getEmail().getValue(),
+      resetPasswordUrl,
+    });
   }
 }

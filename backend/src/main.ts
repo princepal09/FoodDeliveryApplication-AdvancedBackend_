@@ -1,7 +1,7 @@
-import 'reflect-metadata';
+import 'reflect-metadata'; 
+import { registerDependencies } from './infrastructure/container/registrations.js';
 
-import './infrastructure/container/container.js';
-
+registerDependencies()
 process.on('uncaughtException', (error) => {
   // logger.error("UncaughtException in process", error);
   console.error('UncaughtException in process:', error);

@@ -10,6 +10,7 @@ import { registerRestaurant } from './modules/restaurant.js';
 
 export const registerDependencies = (): void => {
   registerInfrastructure();
+  
   registerIdentity();
   registerCustomer();
   registerRestaurant();

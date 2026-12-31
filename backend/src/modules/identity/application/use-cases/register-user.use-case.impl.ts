@@ -14,14 +14,16 @@ import { RefreshSession } from '../../domain/entities/refresh-session.entity.js'
 import crypto from 'node:crypto';
 import { VerifyEmail } from '../../domain/entities/verify-email.entity.js';
 import type { IVerifyEmailRepository } from '../../domain/repositories/verify-email.repository.js';
-import { InfrastructureTokens } from '../../../../infrastructure/container/index.js';
-import type { EmailService } from '../../../../infrastructure/email/email.service.js';
+import type { IEmailJobQueue } from '../services/email-job-queue.js';
 
 @injectable()
 export class RegisterUserUseCaseImpl implements RegisterUserUseCase {
   constructor(
     @inject(IdentityTokens.PasswordHasher)
     private readonly passwordHasher: IPasswordHasher,
+
+    @inject(IdentityTokens.EmailJobQueue)
+    private readonly emailJobQueue: IEmailJobQueue,
 
     @inject(IdentityTokens.VerifyEmailRepository)
     private readonly verifyEmailRepo: IVerifyEmailRepository,
@@ -35,8 +37,8 @@ export class RegisterUserUseCaseImpl implements RegisterUserUseCase {
     @inject(IdentityTokens.Transaction)
     private readonly transaction: IdentityTransaction,
 
-    @inject(InfrastructureTokens.EmailService)
-    private readonly emailService: EmailService,
+    // @inject(InfrastructureTokens.EmailService)
+    // private readonly emailService: EmailService,
   ) {}
 
   async execute(input: RegisterUserInput): Promise<RegisterUserResult> {
@@ -119,8 +121,13 @@ export class RegisterUserUseCaseImpl implements RegisterUserUseCase {
 
     const verificationUrl = `${env.FRONTEND_URL}/verify-email/${rawEmailVerificationToken}`;
 
-    // here we will implement background jobs later
-    await this.emailService.sendVerificationEmail(newUser.getEmail().getValue(), verificationUrl);
+
+     // Email queue
+    await this.emailJobQueue.enqueueVerificationEmail({
+      userId: newUser.getId(),
+      email: newUser.getEmail().getValue(),
+      verificationUrl,
+    });
 
     return {
       user: {

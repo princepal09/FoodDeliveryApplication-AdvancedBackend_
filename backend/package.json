@@ -6,6 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/main.ts",
+    "worker:dev": "tsx watch src/workers/email-worker.main.ts",
+    "worker:start": "node watch dist/workers/email-worker.main.ts",
     "build": "tsc",
     "start": "node dist/src/main.js",
     "test": "vitest run",
@@ -31,6 +33,7 @@
     "@prisma/client": "^7.10.1",
     "@types/cookie-parser": "^1.4.10",
     "bcrypt": "^6.0.0",
+    "bullmq": "^6.9.11",
     "connect-timeout": "^1.9.1",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
